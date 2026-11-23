@@ -65,9 +65,9 @@ module Herbst
       Herb::AST::ERBUnlessNode.build(**erb_tag("<%", code), statements: statements, else_clause: else_clause, end_node: erb_end)
     end
 
-    #: (Array[Herb::AST::Node]) -> Herb::AST::ERBElseNode
-    def erb_else(statements)
-      Herb::AST::ERBElseNode.build(**erb_tag("<%", "else"), statements: statements)
+    #: (Array[Herb::AST::Node], ?code: String) -> Herb::AST::ERBElseNode
+    def erb_else(statements, code: "else")
+      Herb::AST::ERBElseNode.build(**erb_tag("<%", code), statements: statements)
     end
 
     #: (String, Array[Herb::AST::ERBWhenNode], ?else_clause: Herb::AST::ERBElseNode?) -> Herb::AST::ERBCaseNode

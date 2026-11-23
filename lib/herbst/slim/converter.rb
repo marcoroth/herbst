@@ -250,7 +250,7 @@ module Herbst
           [clause_code, keyword(clause_code), [*comment_nodes(clause_comment), *body(clause[3], depth)], nil] #: Herbst::Converter::clause
         end
 
-        [*comment_nodes(comment), control(block_code(code), keyword(code), children, clauses, depth)]
+        [*comment_nodes(comment), control(children.empty? ? code : block_code(code), keyword(code), children, clauses, depth)]
       end
 
       #: (String, untyped, Array[untyped]) -> [String, untyped, Array[untyped]]

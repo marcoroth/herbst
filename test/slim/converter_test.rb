@@ -95,6 +95,17 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal %(<%= link_to url,\nremote: true do %><% end %>), slim_to_erb("= link_to url,\n    remote: true do")
   end
 
+  it "adds a do only to control code with a body, like Slim" do
+    assert_equal %(<% result = if a %><% elsif b %><% "x" %><% end %>), slim_to_erb(%(- result = if a\n- elsif b\n  - "x"))
+    assert_equal %(<% title = case step %><% when "new" %><% "Basic" %><% end %>), slim_to_erb(%(- title = case step\n- when "new"\n  - "Basic"))
+    assert_equal %(<% items.each do %><%= 1 %><% end %>), slim_to_erb("- items.each\n  = 1")
+  end
+
+  it "keeps the value on an else line" do
+    assert_equal %(<% result = case x %><% when 1 then "one" %><% else "other" %><% end %>), slim_to_erb(%(- result = case x\n- when 1 then "one"\n- else "other"))
+    assert_equal %(<% result = if a %><% else "b" %><% end %>), slim_to_erb(%(- result = if a\n- else "b"))
+  end
+
   it "moves trailing Ruby comments into ERB comments" do
     assert_equal "<%# note %><% x = 1 %><% if x %>\n  <p>a</p>\n<% end %>", slim_to_erb("- x = 1 # note\n- if x\n  p a")
     assert_equal "<p><%# note %><%= x %></p>", slim_to_erb("p = x # note")

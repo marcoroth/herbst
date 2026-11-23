@@ -5,6 +5,10 @@ module Herbst
     include Builder
 
     INDENT = "  " #: String
+    ASSIGNED_KEYWORDS = {
+      Prism::IfNode => "if", Prism::UnlessNode => "unless", Prism::CaseNode => "case", Prism::CaseMatchNode => "case",
+      Prism::WhileNode => "while", Prism::UntilNode => "until", Prism::BeginNode => "begin", Prism::ForNode => "for",
+    }.freeze #: Hash[Class, String]
     DECLARATION = /^\s*-#\s*(?:herb:state|locals:)\s*(\(.*\))\s*$/ #: Regexp
 
     # @rbs!
@@ -79,7 +83,18 @@ module Herbst
 
     #: (String) -> String?
     def keyword(code)
-      code[/\A\s*(if|unless|case|begin|while|until|for|elsif|else|when|in|rescue|ensure)\b/, 1]
+      code[/\A\s*(if|unless|case|begin|while|until|for|elsif|else|when|in|rescue|ensure)\b/, 1] || assigned_keyword(code)
+    end
+
+    #: (String) -> String?
+    def assigned_keyword(code)
+      node = Prism.parse("#{code}\nend").value.statements.body.first #: untyped
+      return nil unless node&.type.to_s.end_with?("_write_node") && node.respond_to?(:value)
+
+      value = node.value
+      return nil if value.is_a?(Prism::IfNode) && value.if_keyword_loc.nil?
+
+      ASSIGNED_KEYWORDS[value.class]
     end
 
     #: (String, String?, Array[Herb::AST::Node], Array[clause], Integer, ?line: Integer?) -> Herb::AST::Node
@@ -112,7 +127,7 @@ module Herbst
         subsequent =
           case clause_keyword
           when "else"
-            erb_else(clause_body)
+            erb_else(clause_body, code: clause_code)
           when "elsif"
             erb_if(clause_code, clause_body, subsequent: subsequent, end_node: nil)
           else
@@ -131,7 +146,7 @@ module Herbst
 
       else_clause = clauses.find { |clause| clause[1] == "else" }
 
-      erb_unless(code, body, else_clause: else_clause && erb_else(else_clause[2]))
+      erb_unless(code, body, else_clause: else_clause && erb_else(else_clause[2], code: else_clause[0]))
     end
 
     #: (String, Array[Herb::AST::Node], Array[clause], Integer, Integer?) -> Herb::AST::ERBCaseNode
@@ -152,7 +167,7 @@ module Herbst
       end
 
       else_clause = clauses.find { |clause| clause[1] == "else" }
-      erb_case(code, conditions, else_clause: else_clause && erb_else(else_clause[2]))
+      erb_case(code, conditions, else_clause: else_clause && erb_else(else_clause[2], code: else_clause[0]))
     end
 
     #: (String, Array[Herb::AST::Node], Array[clause]) -> Herb::AST::ERBBeginNode
@@ -169,7 +184,7 @@ module Herbst
       erb_begin(
         code, body,
         rescue_clause: rescue_clause,
-        else_clause: else_clause && erb_else(else_clause[2]),
+        else_clause: else_clause && erb_else(else_clause[2], code: else_clause[0]),
         ensure_clause: ensure_clause && erb_ensure(ensure_clause[2])
       )
     end
