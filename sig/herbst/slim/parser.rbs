@@ -3,17 +3,6 @@
 module Herbst
   module Slim
     class Parser < ::Slim::Parser
-      DIRECTIVE: Regexp
-
-      STRICT_LOCALS: Regexp
-
-      attr_reader dropped_directives: Array[[ Integer, String ]]
-
-      attr_reader strict_locals: String?
-
-      # : (?Hash[Symbol, untyped]) -> void
-      def initialize: (?Hash[Symbol, untyped]) -> void
-
       # : () -> void
       def parse_comment_block: () -> void
     end

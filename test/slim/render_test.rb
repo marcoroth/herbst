@@ -116,6 +116,12 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     end
   end
 
+  ["/ note\np x", "p\n  / note\n  span a\n  / note\n  span b", "/\n  a\n  b\np x", "span a\n/ note\nspan b"].each do |source|
+    it "renders `#{source}` like Slim" do
+      assert_renders_like_slim(source, nil)
+    end
+  end
+
   it "evaluates attribute code once like Slim" do
     ["p title=values.shift", "p title=shift_value"].each do |source|
       expected = Slim::Template.new(format: :html) { source }.render(ValueScope.new([nil, "b"]))

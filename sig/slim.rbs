@@ -10,6 +10,8 @@ module Slim
 
     @lines: Array[String]
 
+    @stacks: Array[Array[untyped]]
+
     def initialize: (?Hash[Symbol, untyped] options) -> void
 
     def call: (String template) -> untyped
