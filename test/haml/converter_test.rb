@@ -190,8 +190,8 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
     assert_equal "<div>\n  <style scoped>\n    a { color: <%== b %>; }\n  </style>\n</div>\n", to_erb("%div\n  :scoped_css\n    a { color: \#{b}; }")
   end
 
-  it "moves content nested in a void element after it" do
-    assert_equal "<br>\n  text\n\n", to_erb("%br\n  text")
+  it "closes a void element with content, like Haml" do
+    assert_equal %(<br>\n  text\n<%== "</br>" %>\n), to_erb("%br\n  text")
   end
 
   it "escapes a literal %> in text and comments" do

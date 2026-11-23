@@ -177,7 +177,7 @@ module Herbst
             text_nodes(value[:value])
           end
 
-        return [element(value[:name], attributes: attributes), *body] if Herb::HTML::Util.void_element?(value[:name]) && !body.empty?
+        return [element(value[:name], attributes: attributes), *body, void_closing(value[:name])] if Herb::HTML::Util.void_element?(value[:name]) && !body.empty?
 
         element(value[:name], attributes: attributes, body: body, self_closing: self_closing)
       end

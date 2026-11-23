@@ -106,6 +106,11 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal %(<% result = if a %><% else "b" %><% end %>), slim_to_erb(%(- result = if a\n- else "b"))
   end
 
+  it "closes a void element with content, like Slim" do
+    assert_equal %(<input>checked<%== "</input>" %>), slim_to_erb("input checked")
+    assert_equal %(<input>), slim_to_erb("input")
+  end
+
   it "moves trailing Ruby comments into ERB comments" do
     assert_equal "<%# note %><% x = 1 %><% if x %>\n  <p>a</p>\n<% end %>", slim_to_erb("- x = 1 # note\n- if x\n  p a")
     assert_equal "<p><%# note %><%= x %></p>", slim_to_erb("p = x # note")

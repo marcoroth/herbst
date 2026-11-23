@@ -210,7 +210,9 @@ module Herbst
         attributes = convert_attributes(attributes)
 
         if Herb::HTML::Util.void_element?(name.to_s)
-          return [element(name.to_s, attributes: attributes), *join(prepare([content]), depth)]
+          children = join(prepare([content]), depth)
+
+          return [element(name.to_s, attributes: attributes), *children, *(children.empty? ? [] : [void_closing(name.to_s)])]
         end
 
         children = content.nil? ? [] : body(content, depth) #: Array[Herb::AST::Node]
