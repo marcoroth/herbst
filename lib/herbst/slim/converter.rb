@@ -12,6 +12,18 @@ module Herbst
       #   type class_part = [String, Array[Herb::AST::Node]?, String]
 
       HYPHEN_ATTRIBUTES = ["data", "aria"].freeze #: Array[String]
+      SPLAT_BUILDER = <<~'RUBY'.lines.map(&:strip).join("; ") #: String
+        require "erb"
+        _herbst_attrs = {}
+        _herbst_escape = ->(escape, value) { !escape || value == true ? value : ERB::Util.html_escape(value) }
+        _herbst_put = ->(name, value) { if _herbst_attrs.key?(name) then name == "class" ? _herbst_attrs[name] = "#{_herbst_attrs[name]} #{value}" : raise("Multiple #{name} attributes specified") else _herbst_attrs[name] = value end }
+        _herbst_hyphen = ->(name, escape, value) { value.is_a?(Hash) ? value.each { |key, nested| _herbst_hyphen.("#{name}-#{key}", escape, nested) } : _herbst_put.(name, _herbst_escape.(escape, value)) }
+        _herbst_code = ->(name, escape, value) { if name == "class" then value = value.is_a?(Array) ? value.join(" ") : value.to_s; _herbst_put.(name, _herbst_escape.(escape, value)) unless value.empty? elsif ["data", "aria"].include?(name) && value.is_a?(Hash) then _herbst_hyphen.(name, escape, value) elsif value != false && !value.nil? then _herbst_put.(name, _herbst_escape.(escape, value)) end }
+        _herbst_splat = ->(hash) { hash.each { |name, value| _herbst_code.(name.to_s, true, value) } }
+      RUBY
+      SPLAT_OUTPUT = <<~'RUBY'.strip #: String
+        _herbst_attrs.sort_by(&:first).map { |name, value| value == true ? name : "#{name}=\"#{value}\"" }.join(" ")
+      RUBY
       SLIM_DECLARATION = %r{^\s*(?:-#|/#?)\s*(?:herb:state|locals:)\s*(\(.*\))\s*$} #: Regexp
 
       # @rbs @options: Hash[Symbol, untyped]
@@ -338,28 +350,43 @@ module Herbst
       #: (untyped) -> Array[Herb::AST::Node]
       def convert_attributes(expression)
         values = Hash.new { |hash, key| hash[key] = [] } #: Hash[String, Array[untyped]]
-        splats = [] #: Array[String]
         attributes = expression.drop(2)
-        builder = attributes.any? { |attribute| attribute[1] == :splat || (HYPHEN_ATTRIBUTES.include?(attribute[2].to_s) && attribute[3][0] == :slim) }
+        return [splat_attributes(attributes)] if attributes.any? { |attribute| attribute[1] == :splat }
 
-        attributes.each do |attribute|
-          if attribute[1] == :splat
-            splats << attribute[2]
+        builder = attributes.any? { |attribute| HYPHEN_ATTRIBUTES.include?(attribute[2].to_s) && attribute[3][0] == :slim }
+
+        attributes.each { |attribute| collect_attribute(values, attribute[2].to_s, attribute[3]) }
+        values.each { |name, list| raise Herbst::Error, "Multiple #{name} attributes specified" if name != "class" && list.size > 1 }
+
+        values.keys.sort.flat_map do |name|
+          name == "class" ? convert_class(values.fetch(name), builder) : convert_attribute(name, values.fetch(name).fetch(-1))
+        end
+      end
+
+      #: (Array[untyped]) -> Herb::AST::ERBUnlessNode
+      def splat_attributes(attributes)
+        calls = attributes.map do |attribute|
+          next "_herbst_splat.((#{attribute[2]}))" if attribute[1] == :splat
+
+          name = attribute[2].to_s.inspect
+          value = attribute[3]
+
+          case value[0]
+          when :slim
+            "_herbst_code.(#{name}, #{value[2]}, (#{value[3]}))"
+          when :static
+            "_herbst_put.(#{name}, #{value[1].to_s.inspect})"
+          when :escape
+            "_herbst_put.(#{name}, _herbst_escape.(#{value[1]}, #{interpolated_source(value[2][2])}))"
           else
-            collect_attribute(values, attribute[2].to_s, attribute[3])
+            unexpected(value)
           end
         end
 
-        values.each { |name, list| raise Herbst::Error, "Multiple #{name} attributes specified" if name != "class" && list.size > 1 }
+        source = [SPLAT_BUILDER, *calls, SPLAT_OUTPUT].join("; ")
+        output = erb(ATTRIBUTE_VALUE, opening: "<%==") #: Herb::AST::ERBContentNode
 
-        nodes = values.keys.sort.flat_map do |name|
-          name == "class" ? convert_class(values.fetch(name), builder) : convert_attribute(name, values.fetch(name).fetch(-1))
-        end
-
-        nodes + splats.map do |code|
-          warn(nil, "`*#{code}` was converted to `tag.attributes`, which requires Rails 7.1+")
-          erb("tag.attributes(**#{code})")
-        end
+        erb_unless("unless (#{ATTRIBUTE_VALUE} = (#{source})).empty?", [whitespace, attribute(output)])
       end
 
       #: (Hash[String, Array[untyped]], String, untyped) -> void

@@ -133,6 +133,24 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     end
   end
 
+  [
+    "div *value", "div.a *value class=\"c\"", "div *value title=\"x\#{1}\"", "div *value data-q=1", "input *value checked=true",
+    "div *value class=value", "div *value *{id: \"z\"}", "div *value data={b: 1}", "a *value href=\"/\" Hi"
+  ].each do |source|
+    it "renders the splat `#{source}` like Slim" do
+      [{}, { class: "b" }, { "data" => { a: nil, b_c: "<" } }, { title: nil, hidden: true, class: ["x", "y"] }, { aria: "a&b" }].each do |value|
+        assert_renders_like_slim(source, value)
+      end
+    end
+  end
+
+  it "raises like Slim when a splat repeats an attribute" do
+    source = %(div id="x" *value)
+
+    assert_raises(RuntimeError) { Slim::Template.new(format: :html) { source }.render(ValueScope.new({ id: 1 })) }
+    assert_raises(RuntimeError) { ValueScope.new({ id: 1 }).instance_eval(Herb::Engine.new(Herbst::Slim.to_erb(source), escape: true).src) }
+  end
+
   it "evaluates attribute code once like Slim" do
     ["p title=values.shift", "p title=shift_value"].each do |source|
       expected = Slim::Template.new(format: :html) { source }.render(ValueScope.new([nil, "b"]))

@@ -7,6 +7,10 @@ module Herbst
 
       HYPHEN_ATTRIBUTES: Array[String]
 
+      SPLAT_BUILDER: String
+
+      SPLAT_OUTPUT: String
+
       SLIM_DECLARATION: Regexp
 
       @declared: Array[Symbol]
@@ -106,6 +110,9 @@ module Herbst
 
       # : (untyped) -> Array[Herb::AST::Node]
       def convert_attributes: (untyped) -> Array[Herb::AST::Node]
+
+      # : (Array[untyped]) -> Herb::AST::ERBUnlessNode
+      def splat_attributes: (Array[untyped]) -> Herb::AST::ERBUnlessNode
 
       # : (Hash[String, Array[untyped]], String, untyped) -> void
       def collect_attribute: (Hash[String, Array[untyped]], String, untyped) -> void

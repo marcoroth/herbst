@@ -218,10 +218,6 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_includes slim_to_erb("p class=@a class==@b"), %(#{merged} class="<%= _herbst_attribute %>")
   end
 
-  it "joins classes like Slim's splat builder when a tag has a splat" do
-    assert_includes slim_to_erb("p *a class=@v"), %(<% unless (_herbst_attribute = [@v].join(" ")).empty? %>)
-  end
-
   it "falls back to tag.attributes for data hashes it cannot read" do
     converter = Herbst::Slim::Converter.new
 
@@ -233,12 +229,12 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     ], converter.warnings
   end
 
-  it "falls back to tag.attributes for splats" do
+  it "builds attributes of a tag with a splat like Slim's splat builder" do
     converter = Herbst::Slim::Converter.new
-    document = converter.convert("p *attrs")
+    erb = Herbst::Printer.print(converter.convert("p.a *attrs title=t"), format: false)
 
-    assert_equal %(<p <%= tag.attributes(**attrs) %>></p>), Herbst::Printer.print(document, format: false)
-    assert_equal 1, converter.warnings.size
+    assert_match(%r{\A<p<% unless \(_herbst_attribute = \(require "erb"; .*_herbst_put\.\("class", "a"\); _herbst_splat\.\(\(attrs\)\); _herbst_code\.\("title", true, \(t\)\); .*\)\)\.empty\? %> <%== _herbst_attribute %><% end %>></p>\z}, erb)
+    assert_empty converter.warnings
   end
 
   it "converts comments and doctypes" do
