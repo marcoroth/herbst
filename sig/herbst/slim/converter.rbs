@@ -70,6 +70,9 @@ module Herbst
       # : (String, untyped, Array[untyped], Integer) -> Array[Herb::AST::Node]
       def convert_control: (String, untyped, Array[untyped], Integer) -> Array[Herb::AST::Node]
 
+      # : (String, untyped, Array[untyped]) -> [String, untyped, Array[untyped]]
+      def inline_clause: (String, untyped, Array[untyped]) -> [ String, untyped, Array[untyped] ]
+
       # Slim also accepts the `- when` lines of a `- case` indented under it.
       #
       # : (untyped) -> [untyped, Array[untyped]]
