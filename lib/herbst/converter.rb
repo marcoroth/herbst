@@ -45,11 +45,6 @@ module Herbst
       end
     end
 
-    #: (String) -> Herb::AST::Node
-    def void_closing(name)
-      erb("\"</#{name}>\"", opening: "<%==")
-    end
-
     #: (Integer?, String) -> void
     def warn(line, message)
       @warnings << (line ? "line #{line}: #{message}" : message)

@@ -106,9 +106,15 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal %(<% result = if a %><% else "b" %><% end %>), slim_to_erb(%(- result = if a\n- else "b"))
   end
 
-  it "closes a void element with content, like Slim" do
-    assert_equal %(<input>checked<%== "</input>" %>), slim_to_erb("input checked")
+  it "rejects a void element with content" do
+    ["input checked", "input\n  p x", "br\n  | text", "img src=\"a\" = value", "input value=\"a\" Hi"].each do |source|
+      error = assert_raises(Herbst::UnsupportedError) { Herbst::Slim.to_erb(source) }
+
+      assert_equal "`#{source[/\A\w+/]}` is a void element and can't have content", error.message
+    end
+
     assert_equal %(<input>), slim_to_erb("input")
+    assert_equal %(<br>\n<p>x</p>), slim_to_erb("br\np x")
   end
 
   it "moves trailing Ruby comments into ERB comments" do

@@ -210,9 +210,9 @@ module Herbst
         attributes = convert_attributes(attributes)
 
         if Herb::HTML::Util.void_element?(name.to_s)
-          children = join(prepare([content]), depth)
+          raise Herbst::UnsupportedError, "`#{name}` is a void element and can't have content" unless join(prepare([content]), depth).empty?
 
-          return [element(name.to_s, attributes: attributes), *children, *(children.empty? ? [] : [void_closing(name.to_s)])]
+          return [element(name.to_s, attributes: attributes)]
         end
 
         children = content.nil? ? [] : body(content, depth) #: Array[Herb::AST::Node]

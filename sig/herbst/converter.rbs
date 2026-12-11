@@ -25,9 +25,6 @@ module Herbst
     # : (String) -> Array[Herb::AST::Node]
     def text_nodes: (String) -> Array[Herb::AST::Node]
 
-    # : (String) -> Herb::AST::Node
-    def void_closing: (String) -> Herb::AST::Node
-
     # : (Integer?, String) -> void
     def warn: (Integer?, String) -> void
 

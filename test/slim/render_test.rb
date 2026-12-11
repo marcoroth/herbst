@@ -133,12 +133,6 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     end
   end
 
-  ["input checked", "input\n  p x", "br\n  | text\n  span y", "img src=\"a\" = value", "input value=\"a\" Hi"].each do |source|
-    it "renders the void element `#{source}` like Slim" do
-      assert_renders_like_slim(source, "a<b")
-    end
-  end
-
   it "evaluates attribute code once like Slim" do
     ["p title=values.shift", "p title=shift_value"].each do |source|
       expected = Slim::Template.new(format: :html) { source }.render(ValueScope.new([nil, "b"]))

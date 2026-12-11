@@ -177,7 +177,9 @@ module Herbst
             text_nodes(value[:value])
           end
 
-        return [element(value[:name], attributes: attributes), *body, void_closing(value[:name])] if Herb::HTML::Util.void_element?(value[:name]) && !body.empty?
+        if Herb::HTML::Util.void_element?(value[:name]) && !body.empty?
+          raise Herbst::UnsupportedError.new("`#{value[:name]}` is a void element and can't have content", node.line)
+        end
 
         element(value[:name], attributes: attributes, body: body, self_closing: self_closing)
       end
