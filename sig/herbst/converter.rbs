@@ -28,6 +28,9 @@ module Herbst
 
     private
 
+    # : () -> Regexp
+    def declaration: () -> Regexp
+
     # : (String) -> Array[Symbol]
     def declared_names: (String) -> Array[Symbol]
 

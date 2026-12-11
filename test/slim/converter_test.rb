@@ -5,22 +5,23 @@ require "test_helper"
 class Herbst::Slim::ConverterTest < Minitest::Spec
   include ConversionHelper
 
-  it "warns about herb directives in Slim comments" do
-    converter = Herbst::Slim::Converter.new
-    converter.convert("/ herb:state (count: 0)\np\n  / herb:key item.id\n/ locals: (name:)")
-
-    assert_equal [
-      "line 1: `/ herb:state (count: 0)` is a Slim comment, which is dropped when parsing. Use `-# herb:state (count: 0)` to keep the directive",
-      "line 3: `/ herb:key item.id` is a Slim comment, which is dropped when parsing. Use `-# herb:key item.id` to keep the directive",
-      "line 4: `/ locals: (name:)` is a Slim comment, which is dropped when parsing. Use `-# locals: (name:)` to keep the directive"
-    ], converter.warnings
+  it "keeps Slim comments as ERB comments" do
+    assert_equal "<%# herb:state (count: 0) %>\n<p><%# herb:key item.id %></p>\n<%# locals: (name:) %>", slim_to_erb("/ herb:state (count: 0)\np\n  / herb:key item.id\n/ locals: (name:)")
+    assert_equal "<%# locals: (a:) %>\n<p><%= a %></p>", slim_to_erb("/# locals: (a:)\np = a")
+    assert_equal "<%# a\n  b\n\n  c %>\n<p>x</p>", slim_to_erb("/ a\n  b\n\n  c\np x")
+    assert_equal "<%# a % > b %>", slim_to_erb("/ a %> b")
   end
 
-  it "does not warn about other comments or text" do
-    converter = Herbst::Slim::Converter.new
-    converter.convert("/ a note\n/! herb:state (count: 0)\n| / herb:state (count: 0)\njavascript:\n  / herb:state")
+  it "keeps comment markers that aren't Slim comments" do
+    assert_equal "<!--herb:state (count: 0)-->", slim_to_erb("/! herb:state (count: 0)")
+    assert_equal "/ herb:state (count: 0)", slim_to_erb("| / herb:state (count: 0)")
+    assert_equal "<script>/ herb:state</script>", slim_to_erb("javascript:\n  / herb:state")
+    assert_empty slim_to_erb("/")
+  end
 
-    assert_empty converter.warnings
+  it "repeats names declared in Slim comments" do
+    assert_includes slim_to_erb("/ herb:state (a: 0)\np title=a"), %(<% if a == true %> title<% elsif a %>)
+    assert_includes slim_to_erb("/# locals: (a:)\np title=a"), %(<% if a == true %> title<% elsif a %>)
   end
 
   it "keeps directives written as Ruby comments" do
@@ -30,7 +31,7 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
 
   it "keeps strict locals, which Rails reads from the template source" do
     assert_equal "<%# locals: (path:, network: nil) %>\n<p><%= path %></p>", slim_to_erb("/# locals: (path:, network: nil)\np = path")
-    assert_equal "<p>x</p>", slim_to_erb("/ locals are documented elsewhere\np x")
+    assert_equal "<%# locals are documented elsewhere %>\n<p>x</p>", slim_to_erb("/ locals are documented elsewhere\np x")
     assert_equal "<!--# locals: (path:)-->", slim_to_erb("/!# locals: (path:)")
     assert_equal "<script>/# locals: (path:)</script>", slim_to_erb("javascript:\n  /# locals: (path:)")
     assert_equal "<%# locals: (path:,\n  network: nil) %>\n<p><%= path %></p>", slim_to_erb("/# locals: (path:,\n  network: nil)\np = path")
@@ -206,7 +207,7 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
   end
 
   it "converts comments and doctypes" do
-    assert_equal "<!DOCTYPE html>\n<!--visible-->", slim_to_erb("doctype html\n/ hidden\n/! visible")
+    assert_equal "<!DOCTYPE html>\n<%# hidden %><!--visible-->", slim_to_erb("doctype html\n/ hidden\n/! visible")
     assert_equal "<!--[if IE]>\n  <p>ie</p>\n<![endif]-->", slim_to_erb("/[if IE]\n  p ie")
   end
 

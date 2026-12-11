@@ -7,6 +7,8 @@ module Herbst
 
       HYPHEN_ATTRIBUTES: Array[String]
 
+      SLIM_DECLARATION: Regexp
+
       @declared: Array[Symbol]
 
       @options: Hash[Symbol, untyped]
@@ -19,8 +21,8 @@ module Herbst
 
       private
 
-      # : (Integer, String) -> void
-      def warn_dropped_directive: (Integer, String) -> void
+      # : () -> Regexp
+      def declaration: () -> Regexp
 
       # : (Array[untyped]) -> Array[untyped]
       def prepare: (Array[untyped]) -> Array[untyped]

@@ -12,6 +12,7 @@ module Herbst
       #   type class_part = [String, Array[Herb::AST::Node]?, String]
 
       HYPHEN_ATTRIBUTES = ["data", "aria"].freeze #: Array[String]
+      SLIM_DECLARATION = %r{^\s*(?:-#|/#?)\s*(?:herb:state|locals:)\s*(\(.*\))\s*$} #: Regexp
 
       # @rbs @options: Hash[Symbol, untyped]
       # @rbs @declared: Array[Symbol]
@@ -27,13 +28,10 @@ module Herbst
       #: (String) -> Herb::AST::DocumentNode
       def convert(source)
         source = Temple::Filters::RemoveBOM.new.call(source)
+        @declared = declared_names(source)
         parser = Parser.new(@options)
         expression = parser.call(source)
-        strict_locals = parser.strict_locals
-        @declared = declared_names(strict_locals ? "-# #{strict_locals}\n#{source}" : source)
-        parser.dropped_directives.each { |line, directive| warn_dropped_directive(line, directive) }
         children = join(prepare([expression]), 0)
-        children.unshift(erb_comment(strict_locals), text("\n")) if strict_locals
 
         finish(document(children))
       rescue ::Slim::Parser::SyntaxError => e
@@ -42,9 +40,9 @@ module Herbst
 
       private
 
-      #: (Integer, String) -> void
-      def warn_dropped_directive(line, directive)
-        warn(line, "`/ #{directive}` is a Slim comment, which is dropped when parsing. Use `-# #{directive}` to keep the directive")
+      #: () -> Regexp
+      def declaration
+        SLIM_DECLARATION
       end
 
       #: (Array[untyped]) -> Array[untyped]
@@ -138,6 +136,8 @@ module Herbst
           convert_html(item, depth)
         when :slim
           convert_slim(item, depth)
+        when :herbst_comment
+          comment_nodes(item[1])
         when :herbst_control
           convert_control(item[1], item[2], item[3], depth)
         else

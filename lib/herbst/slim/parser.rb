@@ -3,34 +3,20 @@
 module Herbst
   module Slim
     class Parser < ::Slim::Parser
-      DIRECTIVE = %r{\A/\s*((?:herb:|locals:).*)\z} #: Regexp
-
-      STRICT_LOCALS = %r{\A/[ \t]*#[ \t]+(locals:[ \t]+\(.*?\))[ \t]*$}m #: Regexp
-
-      attr_reader :dropped_directives #: Array[[Integer, String]]
-      attr_reader :strict_locals #: String?
-
-      #: (?Hash[Symbol, untyped]) -> void
-      def initialize(options = {})
-        super
-
-        @dropped_directives = []
-        @strict_locals = nil
-      end
-
       protected
 
       #: () -> void
       def parse_comment_block
-        directive = @line[DIRECTIVE, 1]
-        @dropped_directives << [@lineno, directive.strip] if directive
-        first = @line
-        remaining = @lines.dup
+        position = @stacks.last.size
+        first = @line.delete_prefix("/").strip.sub(/\A#\s*/, "")
+        pending = @lines.dup
 
         super
-        return if @strict_locals
 
-        @strict_locals = [first, *remaining.first(remaining.size - @lines.size)].join("\n")[STRICT_LOCALS, 1]
+        consumed = pending.first(pending.size - @lines.size).map(&:rstrip)
+        text = [first, *consumed].join("\n").strip
+
+        @stacks.last.insert(position, [:herbst_comment, text]) unless text.empty?
       end
     end
   end

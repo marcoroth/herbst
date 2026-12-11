@@ -48,9 +48,14 @@ module Herbst
 
     private
 
+    #: () -> Regexp
+    def declaration
+      DECLARATION
+    end
+
     #: (String) -> Array[Symbol]
     def declared_names(source)
-      source.scan(DECLARATION).flatten.flat_map do |parameters|
+      source.scan(declaration).flatten.flat_map do |parameters|
         definition = Prism.parse("def declaration#{parameters}; end").value.statements.body.first
 
         next [] unless definition.is_a?(Prism::DefNode)
