@@ -190,8 +190,14 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
     assert_equal "<div>\n  <style scoped>\n    a { color: <%== b %>; }\n  </style>\n</div>\n", to_erb("%div\n  :scoped_css\n    a { color: \#{b}; }")
   end
 
-  it "moves content nested in a void element after it" do
-    assert_equal "<br>\n  text\n\n", to_erb("%br\n  text")
+  it "rejects a void element with content" do
+    { "%br\n  text" => "line 1: `br`", "%p\n  %input checked" => "line 2: `input`", "%img{src: \"a\"}= value" => "line 1: `img`" }.each do |source, prefix|
+      error = assert_raises(Herbst::UnsupportedError) { Herbst::Haml.to_erb(source) }
+
+      assert_equal "#{prefix} is a void element and can't have content", error.message
+    end
+
+    assert_equal %(<br>\n), to_erb("%br")
   end
 
   it "escapes a literal %> in text and comments" do
