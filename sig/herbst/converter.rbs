@@ -6,6 +6,8 @@ module Herbst
 
     INDENT: String
 
+    ASSIGNED_KEYWORDS: Hash[Class, String]
+
     DECLARATION: Regexp
 
     type clause = [ String, String?, Array[Herb::AST::Node], Integer? ]
@@ -42,6 +44,9 @@ module Herbst
 
     # : (String) -> String?
     def keyword: (String) -> String?
+
+    # : (String) -> String?
+    def assigned_keyword: (String) -> String?
 
     # : (String, String?, Array[Herb::AST::Node], Array[clause], Integer, ?line: Integer?) -> Herb::AST::Node
     def control: (String, String?, Array[Herb::AST::Node], Array[clause], Integer, ?line: Integer?) -> Herb::AST::Node

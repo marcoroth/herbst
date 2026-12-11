@@ -122,6 +122,17 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     end
   end
 
+  [
+    "- result = if value\n- elsif value == false\n  - \"false\"\n- else\n  - \"other\"\n= result",
+    "- title = case value\n- when \"x\"\n  - \"X\"\n- when nil\n  - \"nil\"\n= title",
+    "- title = case value\n- when \"x\" then \"X\"\n- else \"other\"\n= title",
+    "- title = if value then \"yes\"\n- else \"no\"\n= title"
+  ].each do |source|
+    it "renders `#{source}` like Slim" do
+      [nil, false, true, "x"].each { |value| assert_renders_like_slim(source, value) }
+    end
+  end
+
   it "evaluates attribute code once like Slim" do
     ["p title=values.shift", "p title=shift_value"].each do |source|
       expected = Slim::Template.new(format: :html) { source }.render(ValueScope.new([nil, "b"]))

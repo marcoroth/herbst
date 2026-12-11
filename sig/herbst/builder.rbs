@@ -37,8 +37,8 @@ module Herbst
     # : (String, Array[Herb::AST::Node], ?else_clause: Herb::AST::ERBElseNode?) -> Herb::AST::ERBUnlessNode
     def erb_unless: (String, Array[Herb::AST::Node], ?else_clause: Herb::AST::ERBElseNode?) -> Herb::AST::ERBUnlessNode
 
-    # : (Array[Herb::AST::Node]) -> Herb::AST::ERBElseNode
-    def erb_else: (Array[Herb::AST::Node]) -> Herb::AST::ERBElseNode
+    # : (Array[Herb::AST::Node], ?code: String) -> Herb::AST::ERBElseNode
+    def erb_else: (Array[Herb::AST::Node], ?code: String) -> Herb::AST::ERBElseNode
 
     # : (String, Array[Herb::AST::ERBWhenNode], ?else_clause: Herb::AST::ERBElseNode?) -> Herb::AST::ERBCaseNode
     def erb_case: (String, Array[Herb::AST::ERBWhenNode], ?else_clause: Herb::AST::ERBElseNode?) -> Herb::AST::ERBCaseNode
