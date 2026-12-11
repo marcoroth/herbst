@@ -117,6 +117,19 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal %(<br>\n<p>x</p>), slim_to_erb("br\np x")
   end
 
+  it "rejects templates Slim rejects" do
+    {
+      "div#a#b" => "Multiple id attributes specified",
+      %(p title="a" title="b") => "Multiple title attributes specified",
+      %(p data-a="1" data={a: 2}) => "Multiple data-a attributes specified",
+      "- if a\n  p x\n- end" => "Explicit end statements are forbidden",
+    }.each do |source, message|
+      assert_equal message, assert_raises(Herbst::Error) { Herbst::Slim.to_erb(source) }.message
+    end
+
+    assert_equal %(<p class="a b"></p>), slim_to_erb(%(p.a class="b"))
+  end
+
   it "moves trailing Ruby comments into ERB comments" do
     assert_equal "<%# note %><% x = 1 %><% if x %>\n  <p>a</p>\n<% end %>", slim_to_erb("- x = 1 # note\n- if x\n  p a")
     assert_equal "<p><%# note %><%= x %></p>", slim_to_erb("p = x # note")

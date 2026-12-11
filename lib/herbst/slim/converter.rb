@@ -51,9 +51,9 @@ module Herbst
         grouped = [] #: Array[untyped]
 
         items.each do |item|
-          if control?(item) && item[2].match?(::Slim::EndInserter::END_RE)
-            warn(nil, "`- #{item[2].strip}` was dropped, since Slim closes blocks itself")
-          elsif clause?(item) && grouped.last&.first == :herbst_control
+          raise Herbst::Error, "Explicit end statements are forbidden" if control?(item) && item[2].match?(::Slim::EndInserter::END_RE)
+
+          if clause?(item) && grouped.last&.first == :herbst_control
             grouped.last[3] << item
           elsif control?(item)
             clauses = [] #: Array[untyped]
@@ -349,6 +349,8 @@ module Herbst
             collect_attribute(values, attribute[2].to_s, attribute[3])
           end
         end
+
+        values.each { |name, list| raise Herbst::Error, "Multiple #{name} attributes specified" if name != "class" && list.size > 1 }
 
         nodes = values.keys.sort.flat_map do |name|
           name == "class" ? convert_class(values.fetch(name), builder) : convert_attribute(name, values.fetch(name).fetch(-1))
