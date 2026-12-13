@@ -122,12 +122,14 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
     assert_equal %(<input disabled="<%= a %>">\n), to_erb(%(%input{disabled: "\#{a}"}))
   end
 
-  it "falls back to tag.attributes for splats" do
+  it "builds attributes at render time like Haml when Haml does" do
     converter = Herbst::Haml::Converter.new
-    document = converter.convert("%p{**opts}")
+    erb = Herbst::Printer.print(converter.convert(%(%p.a[@user, :pre]{**opts}(title="t"))), format: false)
 
-    assert_equal %(<p <%= tag.attributes(**opts) %>></p>\n), Herbst::Printer.print(document, format: false)
-    assert_equal 1, converter.warnings.size
+    assert erb.start_with?('<p<% unless (_herbst_attribute = (require "erb/escape"; ')
+    assert_includes erb, '_herbst_attributes = _herbst_merge.([{"class" => "a", "title" => "t"}, **opts].push(_herbst_ref.([@user, :pre])))'
+    assert erb.end_with?(")).empty? %> <%== _herbst_attribute %><% end %>></p>\n")
+    assert_empty converter.warnings
   end
 
   it "repeats only names declared as state or locals" do

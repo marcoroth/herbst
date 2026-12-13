@@ -8,6 +8,20 @@ module Herbst
     class Attributes
       include Builder
 
+      RUNTIME_BUILDER = <<~'RUBY'.lines.map(&:strip).join("; ") #: String
+        require "erb/escape"
+        _herbst_escape = ->(value) { ERB::Escape.html_escape(value.to_s) }
+        _herbst_merge = ->(hashes) { merged = {}; hashes.each { |hash| raise ArgumentError, "Non-hash object is given to attributes!" unless hash.is_a?(Hash); hash.each { |key, value| key = key.is_a?(Symbol) ? key.name : key.to_s; ["id", "class", "data", "aria"].include?(key) ? (merged[key] ||= []) << value : merged[key] = value } }; merged }
+        _herbst_ref = ->(args) { object, prefix = args; next({}) unless object; suffix = object.respond_to?(:haml_object_ref) ? object.haml_object_ref : object.class.to_s.gsub("::", "_").gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2').gsub(/([a-z\d])([A-Z])/, '\1_\2').tr("-", "_").downcase; { "class" => [prefix, suffix].compact.join("_"), "id" => [prefix, suffix, object.id || "new"].compact.join("_") } }
+        _herbst_class = ->(values) { if values.size == 1 then value = values.first; value = value.is_a?(String) ? value : value.is_a?(Array) ? value.flatten.select { |item| item }.map(&:to_s).uniq.join(" ") : value ? value.to_s : "" else classes = []; values.each { |item| if item.is_a?(String) then classes += item.split(" ") elsif item.is_a?(Array) then classes += item.flatten.select { |nested| nested } elsif item then classes << item.to_s end }; value = classes.map(&:to_s).uniq.join(" ") end; _herbst_escape.(value) }
+        _herbst_flatten = ->(attributes) { flattened = {}; attributes.each { |key, value| next if value.equal?(attributes); if value.is_a?(Hash) then _herbst_flatten.(value).each { |nested, item| if nested.nil? then flattened[key] = item else nested = nested.is_a?(Symbol) ? nested.name : nested.to_s; nested = nested.tr("_", "-") if nested.include?("_"); flattened["#{key}-#{nested}"] = item end } else flattened[key] = value if value end }; flattened }
+        _herbst_boolean_attribute = ->(key, value) { value == true ? " #{key}" : (value == false || value.nil?) ? "" : %( #{key}="#{_herbst_escape.(value)}") }
+        _herbst_data = ->(key, hashes) { value = hashes.size > 1 && hashes.all? { |hash| hash.is_a?(Hash) } ? _herbst_merge.(hashes) : hashes.last; _herbst_flatten.({ key => value }).sort_by(&:first).map { |name, item| _herbst_boolean_attribute.(name, item) }.join }
+      RUBY
+      RUNTIME_OUTPUT = <<~'RUBY'.strip #: String
+        _herbst_attributes.keys.sort.map { |key| values = _herbst_attributes[key]; if key == "id" then %( id="#{_herbst_escape.(values.flatten.select { |item| item }.join("_"))}") elsif key == "class" then %( class="#{_herbst_class.(values)}") elsif key == "data" || key == "aria" then _herbst_data.(key, values) elsif _herbst_boolean.include?(key) || key.start_with?("data-", "aria-") then _herbst_boolean_attribute.(key, values) else %( #{key}="#{_herbst_escape.(values.to_s)}") end }.join.lstrip
+      RUBY
+
       attr_writer :declared #: Array[Symbol]
 
       # @rbs @warnings: Array[String]
@@ -25,12 +39,9 @@ module Herbst
         dynamic = value[:dynamic_attributes]
         sources = [dynamic.new, dynamic.old].compact
 
-        if value[:object_ref] != :nil
-          warn(node, "object references (`[#{value[:object_ref]}]`) are not supported and were dropped")
-        end
-
         hashes = sources.filter_map { |source| ::Haml::AttributeParser.parse(source) }
-        return fallback(node, sources) if hashes.size < sources.size || hashes.any? { |hash| hash.any? { |_key, code| code.empty? } }
+        runtime = value[:object_ref] != :nil || hashes.size < sources.size || hashes.any? { |hash| hash.any? { |_key, code| code.empty? } }
+        return [runtime_attributes(value)] if runtime
 
         values = Hash.new { |hash, key| hash[key] = [] } #: Hash[String, Array[[Symbol, untyped]]]
         value[:attributes].each { |key, static| values[key.to_s] << [:static, static] }
@@ -170,12 +181,21 @@ module Herbst
         end
       end
 
-      #: (::Haml::Parser::ParseNode, Array[String]) -> Array[Herb::AST::Node]
-      def fallback(node, sources)
-        arguments = sources.map { |source| source.strip.delete_prefix("{").delete_suffix("}").strip.delete_suffix(",") }
-        warn(node, "dynamic attributes `#{sources.join(" ")}` were converted to `tag.attributes`, which requires Rails 7.1+")
+      #: (Hash[Symbol, untyped]) -> Herb::AST::ERBUnlessNode
+      def runtime_attributes(value)
+        literal = value[:dynamic_attributes].to_literal.to_s.strip
+        hashes = [value[:attributes].empty? ? nil : value[:attributes].inspect, literal.empty? ? nil : literal].compact.join(", ")
+        object_ref = value[:object_ref] == :nil ? "nil" : value[:object_ref]
 
-        node.value[:attributes].sort.flat_map { |key, value| compile_single(key, [:static, value]) } + [erb("tag.attributes(#{arguments.join(", ")})")]
+        source = [
+          RUNTIME_BUILDER,
+          "_herbst_boolean = #{::Haml::BOOLEAN_ATTRIBUTES.to_a.sort.inspect}",
+          "_herbst_attributes = _herbst_merge.([#{hashes}].push(_herbst_ref.(#{object_ref})))",
+          RUNTIME_OUTPUT
+        ].join("; ")
+        output = erb(ATTRIBUTE_VALUE, opening: "<%==") #: Herb::AST::ERBContentNode
+
+        erb_unless("unless (#{ATTRIBUTE_VALUE} = (#{source})).empty?", [whitespace, attribute(output)])
       end
 
       #: (String) -> bool
@@ -191,11 +211,6 @@ module Herbst
       #: (String) -> String
       def escape(value)
         CGI.escapeHTML(value).gsub("<%", "&lt;%")
-      end
-
-      #: (::Haml::Parser::ParseNode, String) -> void
-      def warn(node, message)
-        @warnings << "line #{node.line}: #{message}"
       end
     end
   end
