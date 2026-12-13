@@ -9,6 +9,10 @@ module Haml
 
   BOOLEAN_ATTRIBUTES: Set[String]
 
+  class Engine
+    def self.options: () -> Hash[Symbol, untyped]
+  end
+
   class Parser
     MID_BLOCK_KEYWORDS: Array[String]
 
