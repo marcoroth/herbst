@@ -18,7 +18,7 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
   end
 
   it "converts void and self-closing tags" do
-    assert_equal "<br>\n<foo />\n", to_erb("%br\n%foo/")
+    assert_equal "<br>\n<br>\n", to_erb("%br\n%br/")
   end
 
   it "converts escaped and unescaped scripts" do
@@ -200,6 +200,17 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
 
     assert_equal %(<IMG>\n), to_erb("%IMG/")
     assert_equal %(<img src="a">\n), to_erb(%(%img{src: "a"}))
+  end
+
+  it "rejects a self-closed tag that isn't a void element" do
+    { "%div/" => "line 1: `div`", "%p\n  %Div/" => "line 2: `Div`", "%br\n%foo/" => "line 2: `foo`" }.each do |source, prefix|
+      error = assert_raises(Herbst::UnsupportedError) { Herbst::Haml.to_erb(source) }
+      name = prefix[/`(\w+)`/, 1]
+
+      assert_equal "#{prefix} isn't a void element, so closing it with `/` renders an unclosed `<#{name}>`", error.message
+    end
+
+    assert_equal %(<br>\n), to_erb("%br/")
   end
 
   it "rejects a void element with content" do

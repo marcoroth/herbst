@@ -177,6 +177,10 @@ module Herbst
             text_nodes(value[:value])
           end
 
+        if value[:self_closing] && !Herb::HTML::Util.void_element?(value[:name]) && !::Haml::Engine.options[:autoclose].include?(value[:name])
+          raise Herbst::UnsupportedError.new("`#{value[:name]}` isn't a void element, so closing it with `/` renders an unclosed `<#{value[:name]}>`", node.line)
+        end
+
         if Herb::HTML::Util.void_element?(value[:name]) && !body.empty?
           raise Herbst::UnsupportedError.new("`#{value[:name]}` is a void element and can't have content", node.line)
         end

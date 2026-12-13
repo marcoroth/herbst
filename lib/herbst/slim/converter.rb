@@ -230,9 +230,11 @@ module Herbst
           return [element(name.to_s, attributes: attributes)]
         end
 
-        children = content.nil? ? [] : body(content, depth) #: Array[Herb::AST::Node]
+        raise Herbst::UnsupportedError, "`#{name}` isn't a void element, so closing it with `/` renders an unclosed `<#{name}>`" if content.nil?
 
-        [element(name.to_s, attributes: attributes, body: children, self_closing: content.nil?)]
+        children = body(content, depth)
+
+        [element(name.to_s, attributes: attributes, body: children)]
       end
 
       #: (untyped, Integer) -> Array[Herb::AST::Node]

@@ -118,6 +118,17 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal %(<img src="a">), slim_to_erb(%(img src="a"))
   end
 
+  it "rejects a self-closed tag that isn't a void element" do
+    ["div/", "Div/", %(span class="a"/)].each do |source|
+      name = source[/\A\w+/]
+      error = assert_raises(Herbst::UnsupportedError) { Herbst::Slim.to_erb(source) }
+
+      assert_equal "`#{name}` isn't a void element, so closing it with `/` renders an unclosed `<#{name}>`", error.message
+    end
+
+    assert_equal %(<br>), slim_to_erb("br/")
+  end
+
   it "rejects a void element with content" do
     ["input checked", "input\n  p x", "br\n  | text", "img src=\"a\" = value", "input value=\"a\" Hi"].each do |source|
       error = assert_raises(Herbst::UnsupportedError) { Herbst::Slim.to_erb(source) }
