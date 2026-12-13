@@ -151,6 +151,12 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     assert_raises(RuntimeError) { ValueScope.new({ id: 1 }).instance_eval(Herb::Engine.new(Herbst::Slim.to_erb(source), escape: true).src) }
   end
 
+  ["IMG/", "img src=value", "p\n  SPAN a\n  | x", "p\n  BR/\n  | x", "div title=\"IMG\": SPAN x"].each do |source|
+    it "renders the tag `#{source}` like Slim" do
+      assert_renders_like_slim(source, "a<b")
+    end
+  end
+
   it "evaluates attribute code once like Slim" do
     ["p title=values.shift", "p title=shift_value"].each do |source|
       expected = Slim::Template.new(format: :html) { source }.render(ValueScope.new([nil, "b"]))

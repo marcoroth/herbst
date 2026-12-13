@@ -83,6 +83,12 @@ class Herbst::Haml::RenderTest < Minitest::Spec
     end
   end
 
+  ["%IMG/", "%img{src: value}", "%p\n  %SPAN a\n  x"].each do |source|
+    it "renders the tag `#{source}` like Haml" do
+      assert_renders_like_haml(source, "a<b")
+    end
+  end
+
   private
 
   def assert_renders_like_haml(source, value)
