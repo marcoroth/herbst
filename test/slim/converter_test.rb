@@ -106,9 +106,14 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal %(<% result = if a %><% else "b" %><% end %>), slim_to_erb(%(- result = if a\n- else "b"))
   end
 
-  it "closes void elements Slim doesn't close itself" do
-    assert_equal %(<IMG src="a"><%== "</IMG>" %>), slim_to_erb(%(IMG src="a"))
-    assert_equal %(<Br><%== "</Br>" %>), slim_to_erb("Br")
+  it "rejects void elements Slim renders with a closing tag" do
+    [%(IMG src="a"), "Br", "p\n  Input value=\"a\""].each do |source|
+      name = source[/[A-Z]\w+/]
+      error = assert_raises(Herbst::UnsupportedError) { Herbst::Slim.to_erb(source) }
+
+      assert_equal "`#{name}` renders with a closing `</#{name}>`, since Slim only treats lowercase void elements as void", error.message
+    end
+
     assert_equal %(<IMG>), slim_to_erb("IMG/")
     assert_equal %(<img src="a">), slim_to_erb(%(img src="a"))
   end

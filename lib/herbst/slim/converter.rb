@@ -223,7 +223,9 @@ module Herbst
 
         if Herb::HTML::Util.void_element?(name.to_s)
           raise Herbst::UnsupportedError, "`#{name}` is a void element and can't have content" unless join(prepare([content]), depth).empty?
-          return [element(name.to_s, attributes: attributes), void_closing(name.to_s)] unless content.nil? || name.to_s == name.to_s.downcase
+          unless content.nil? || name.to_s == name.to_s.downcase
+            raise Herbst::UnsupportedError, "`#{name}` renders with a closing `</#{name}>`, since Slim only treats lowercase void elements as void"
+          end
 
           return [element(name.to_s, attributes: attributes)]
         end

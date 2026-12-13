@@ -83,8 +83,8 @@ class Herbst::Haml::RenderTest < Minitest::Spec
     end
   end
 
-  ["%IMG{src: value}", "%Br", "%Input{value: value}", "%p\n  %BR\n  x", "%IMG/", "%img{src: value}"].each do |source|
-    it "renders the void element `#{source}` like Haml" do
+  ["%IMG/", "%img{src: value}", "%p\n  %SPAN a\n  x"].each do |source|
+    it "renders the tag `#{source}` like Haml" do
       assert_renders_like_haml(source, "a<b")
     end
   end

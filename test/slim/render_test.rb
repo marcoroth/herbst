@@ -151,8 +151,8 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     assert_raises(RuntimeError) { ValueScope.new({ id: 1 }).instance_eval(Herb::Engine.new(Herbst::Slim.to_erb(source), escape: true).src) }
   end
 
-  ["IMG src=value", "Br", "Input value=value", "p\n  BR\n  | x", "IMG/", "img src=value", "div title=\"IMG\": IMG src=\"cat.png\""].each do |source|
-    it "renders the void element `#{source}` like Slim" do
+  ["IMG/", "img src=value", "p\n  SPAN a\n  | x", "p\n  BR/\n  | x", "div title=\"IMG\": SPAN x"].each do |source|
+    it "renders the tag `#{source}` like Slim" do
       assert_renders_like_slim(source, "a<b")
     end
   end

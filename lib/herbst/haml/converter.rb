@@ -181,7 +181,9 @@ module Herbst
           raise Herbst::UnsupportedError.new("`#{value[:name]}` is a void element and can't have content", node.line)
         end
 
-        return [element(value[:name], attributes: attributes), void_closing(value[:name])] if Herb::HTML::Util.void_element?(value[:name]) && !value[:self_closing]
+        if Herb::HTML::Util.void_element?(value[:name]) && !value[:self_closing]
+          raise Herbst::UnsupportedError.new("`#{value[:name]}` renders with a closing `</#{value[:name]}>`, since Haml only treats lowercase void elements as void", node.line)
+        end
 
         element(value[:name], attributes: attributes, body: body, self_closing: self_closing)
       end
