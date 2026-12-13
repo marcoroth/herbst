@@ -1,0 +1,1177 @@
+# Templates that render the same with Haml and with Herbst's ERB. Most come from the specs of
+# haml-lint (https://github.com/sds/haml-lint), see haml-lint-LICENSE. Entries marked "edge case" were written for Herbst.
+- from: 'blank_lines_examples.txt: Empty newlines between scripts are extracted to
+    ruby'
+  source: |
+    = foo(:bar =>  123)
+
+    = abc(:hello =>  42)
+- from: 'blank_lines_examples.txt: Empty newlines between script and tag are extracted
+    to ruby'
+  source: |
+    - foo(:bar =>  123)
+
+    %tag
+- from: 'blank_lines_examples.txt: Empty newlines between script and tag are extracted
+    to ruby'
+  source: |
+    = foo(:bar =>  123)
+
+    %tag
+- from: 'blank_lines_examples.txt: with a blank line where indent is removed'
+  source: |
+    - deeper do
+      = foo(:bar =>  123)
+
+    = abc(:hello =>  42)
+- from: 'changing_indentation_examples.txt: Removes indentation of a plain {% rubocop_version
+    >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        Lorem Ipsum
+- from: 'changing_indentation_examples.txt: Removes indentation of a plain with interpolation
+    that has no fixes {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        Lorem #{foo(bar: 123)} Ipsum
+- from: 'changing_indentation_examples.txt: Removes indentation of a plain with interpolation
+    that has fixes {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        Lorem #{foo(:bar =>  123)} Ipsum
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag with attributes
+    that have no fixes {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        %tag{bar: 123, abc: '42'}
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag with attributes
+    that have fixes {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        %tag{:bar =>  123, abc:  '42'}
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag {% rubocop_version
+    >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        %tag
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag''s script
+    that has fixes {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        %tag= foo(:bar =>  123, abc:  '42')
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag''s script
+    that has no fixes {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        %tag= foo(bar: 123, abc: '42')
+- from: 'changing_indentation_examples.txt: Multiple indentation removals of a plain
+    {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if a
+      - if b
+        Lorem Ipsum
+        - if c
+          - if d
+            Dolor Sit Amet
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag when the
+    last script''s indentation didn''t change {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - bar.each do
+      - if abc
+        Lorem Ipsum
+        Dolor Sit Amet
+- from: 'changing_indentation_examples.txt: Removes indentation of a tag when the
+    last script''s indentation didn''t change {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - bar.each do
+      - if abc
+        %tag
+        %tag
+- from: 'changing_indentation_examples.txt: Removes 2 indentation levels from tag
+    less indented than script''s last line {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if abc
+      - if bcd
+        - if cde
+          - foo(:bar =>  123) do
+            %tag
+          %tag
+- from: 'conditional_comments.txt: Removes indentation of a conditional comment''s
+    content'
+  source: |
+    - if a
+      - if b
+        /[if mso]
+          %div
+- from: 'conditional_comments.txt: fixes a single-line script that is inside a conditional
+    comment'
+  source: |
+    /[if mso]
+      - foo(:bar =>  123)
+- from: 'conditional_comments.txt: fixes a single-line script that is inside a conditional
+    comment'
+  source: |
+    /[if mso]
+      = foo(:bar =>  123)
+- from: 'haml_comments_examples.txt: Haml comments are turned into ruby comments'
+  source: |
+    -# rubocop:disable Style/HashSyntax
+    = foo(:bar=>42)
+    -# rubocop:enable Style/HashSyntax
+- from: 'haml_comments_examples.txt: An empty lone comment is removed'
+  source: |
+    -#
+    Lorem Ipsum
+- from: 'interpolation_examples.txt: fixes plain''s interpolation at start of line'
+  source: "#{foo(:bar =>  123)} Lorem Ipsum\n"
+- from: 'interpolation_examples.txt: fixes plain''s interpolation in the middle of
+    line'
+  source: 'Lorem #{foo(:bar =>  123)} Ipsum
+
+    '
+- from: 'interpolation_examples.txt: fixes plain''s interpolation at end of line'
+  source: 'Lorem Ipsum #{foo(:bar =>  123)}
+
+    '
+- from: 'interpolation_examples.txt: fixes plain''s interpolation that contains single-quotes'
+  source: 'Lorem #{foo(:bar =>  ''123'')} Ipsum
+
+    '
+- from: 'interpolation_examples.txt: fixes plain''s interpolation that contains double-quotes'
+  source: 'Lorem #{foo(:bar =>  "123")} Ipsum
+
+    '
+- from: 'interpolation_examples.txt: fixes plain''s interpolation placed before a
+    non-interpolation copy'
+  source: "#{foo(:bar =>  123)} Lorem foo(:bar =>  123) Ipsum\n"
+- from: 'interpolation_examples.txt: fixes plain''s interpolation placed after a non-interpolation
+    copy'
+  source: 'Lorem foo(:bar =>  123) Ipsum #{foo(:bar =>  123)}
+
+    '
+- from: 'interpolation_examples.txt: fixes identical plain interpolations twice on
+    a line'
+  source: "#{foo(:bar =>  123)} Lorem #{foo(:bar =>  123)} Ipsum\n"
+- from: 'interpolation_examples.txt: fixes plain''s interpolation and the white space
+    around it'
+  source: 'Lorem #{ foo(:bar =>  ''123'') } Ipsum
+
+    '
+- from: 'interpolation_examples.txt: fixes plain''s interpolation indented by a tag'
+  source: |
+    %tag
+      Lorem #{foo(:bar =>  123)} Ipsum
+- from: 'interpolation_examples.txt: fixes plain''s interpolation indented by a script'
+  source: |
+    - deeper do
+      Lorem #{foo(:bar =>  123)} Ipsum
+- from: 'interpolation_examples.txt: ignores a plain''s interpolation prefixed by
+    an escapes'
+  source: 'Lorem \#{foo(:bar =>  123)} Ipsum
+
+    '
+- from: 'interpolation_examples.txt: Fixes a plain''s interpolation prefixed by 2
+    escapes'
+  source: 'Lorem \\#{foo(:bar =>  123)} Ipsum
+
+    '
+- from: 'interpolation_examples.txt: ignores aa plain''s interpolation prefixed by
+    3 escapes'
+  source: 'Lorem \\\#{foo(:bar =>  123)} Ipsum
+
+    '
+- from: 'interpolation_examples.txt: fixes plain interpolations on two consecutive
+    lines'
+  source: |
+    Lorem #{foo(:bar =>  123)} Ipsum
+    Dolor #{abc(:hello =>  42)} Sit Amet
+- from: 'interpolation_examples.txt: fixes plain''s interpolations on two consecutive
+    lines, with the first one ending in a comma'
+  source: |
+    Lorem #{foo(:bar =>  123)} Ipsum,
+    Dolor #{abc(:hello =>  42)} Sit Amet
+- from: 'interpolation_examples.txt: fixes plain''s interpolations in the middle of
+    multiple lines'
+  source: |
+    Lorem Ipsum
+    Dolor #{foo(:bar =>  123)} Sit Amet
+    Consectetur Adipiscing
+- from: 'interpolation_examples.txt: fixes plain interpolations on lines that use
+    a pipe'
+  source: |
+    fn_call(#{foo( bar )}, |
+            #{2}, |
+            { a: #{ 3 } }); |
+- from: 'interpolation_examples.txt: doesn''t fix plain''s interpolations that is
+    spread on multiple lines using pipes with many spaces before the pipes'
+  source: |
+    Dolor #{foo(:bar =>        |
+      123)} Sit Amet           |
+- from: 'interpolation_examples.txt: doesn''t fix plain''s interpolations that is
+    spread on multiple lines using pipes'
+  source: |
+    Dolor #{foo(:bar => |
+      123)} Sit Amet |
+- from: 'interpolation_examples.txt: doesn''t fix plain''s interpolations that is
+    spread on multiple lines using pipes, keeping a space between the parts'
+  source: |
+    Dolor #{foo |
+    bar} Sit Amet |
+- from: 'interpolation_examples.txt: Fixes interpolation in a tag''s text'
+  source: "%tag #{foo(:bar =>  123)}\n"
+- from: 'interpolation_examples.txt: Fixes interpolation with text around it in a
+    tag''s text'
+  source: "%tag hello #{foo(:bar =>  123)} world\n"
+- from: 'interpolation_examples.txt: doesn''t fix tag''s interpolations that is spread
+    on multiple lines using pipes'
+  source: |
+    %tag Dolor #{foo(:bar => |
+      123)} Sit Amet |
+- from: 'interpolation_examples.txt: doesn''t fix tag''s interpolations that is spread
+    on multiple lines using pipes, with many spaces before the pipes'
+  source: |
+    %tag Dolor #{foo(:bar =>           |
+      123)} Sit Amet              |
+- from: 'interpolation_examples.txt: doesn''t fix plain''s interpolations that is
+    spread on multiple lines using pipes, keeping a space between the parts'
+  source: |
+    %tag Dolor #{foo |
+    bar} Sit Amet |
+- from: 'interpolation_examples.txt: fixes plain''s interpolation in the middle of
+    line that started with =='
+  source: "== Lorem #{foo(:bar =>  123)} Ipsum\n"
+- from: 'interpolation_examples.txt: Fixes interpolation with text around it in a
+    tag''s text that started with =='
+  source: "%tag== hello #{foo(:bar =>  123)} world\n"
+- from: 'interpolation_examples.txt: fixes plain''s interpolation in the middle of
+    line that started with !'
+  source: "! Lorem #{foo(:bar =>  123)} Ipsum\n"
+- from: 'interpolation_examples.txt: Fixes interpolation with text around it in a
+    tag''s text that started with !'
+  source: "%tag! hello #{foo(:bar =>  123)} world\n"
+- from: 'interpolation_examples.txt: fixes plain''s interpolation in the middle of
+    line that started with &'
+  source: "& Lorem #{foo(:bar =>  123)} Ipsum\n"
+- from: 'interpolation_examples.txt: Fixes interpolation with text around it in a
+    tag''s text that started with !=='
+  source: "%tag!== hello #{foo(:bar =>  123)} world\n"
+- from: 'interpolation_examples.txt: fixes plain''s interpolation in the middle of
+    line that started with &=='
+  source: "&== Lorem #{foo(:bar =>  123)} Ipsum\n"
+- from: 'interpolation_examples.txt: Fixes interpolation with text around it in a
+    tag''s text that started with &=='
+  source: "%tag&== hello #{foo(:bar =>  123)} world\n"
+- from: 'misc_examples.txt: Skips a file where indentation is not 2 spaces'
+  source: |
+    %tag
+     - foo(:bar =>  123)
+- from: 'misc_examples.txt: Keeps html comments as-is'
+  source: |
+    - foo(:bar =>  123)
+    / If changed for editable ||= true it would always be true if a false is passed
+    - something
+- from: 'misc_examples.txt: Handles a file containing HL.out (triggers a different
+    script prefix)'
+  source: '= foo(:bar =>  "HL.out = ")
+
+    '
+- from: 'multibyte_chars_examples.txt: Multibyte char before plain''s interpolation
+    doesn''t mess it up'
+  source: "©#{foo(:bar =>  123)}\n"
+- from: 'multibyte_chars_examples.txt: Multibyte char before tag''s plain''s interpolation
+    doesn''t mess it up'
+  source: "%tag ©#{foo(:bar =>  123)}\n"
+- from: 'multibyte_chars_examples.txt: Multibyte char in tag attributes with tag script
+    doesn''t mess things up'
+  source: "%tag{:abc => '©'}= foo(:bar =>  123)\n"
+- from: 'multiline_examples.txt: Multiline tag attributes using comma only'
+  source: |
+    %span{ foo: 'bar',
+      spam: 42 }
+- from: 'multiline_examples.txt: Multiline tag attributes using pipes only {% haml_version
+    >= ''5.2'' %}'
+  source: |
+    %span{ foo: |
+       "bar", spam:  42 } |
+- from: 'multiline_examples.txt: Multiline tag attributes with comma and pipe on same
+    line removes pipes if there is a change'
+  source: |
+    %span{ foo: 'bar', |
+      spam: 42 } |
+- from: 'multiline_examples.txt: Multiline tag attributes with comma and pipe on same
+    line leaves pipes if there is no change'
+  source: |
+    %span{ foo: 'bar', |
+           spam: 42 } |
+- from: 'multiline_examples.txt: Multiline tag attributes with comma and pipe on same
+    line {% haml_version >= ''5.2'' %} {% rubocop_version >= ''1.30'' %}'
+  source: |
+    %span{ foo:
+      "bar",
+      spam:
+       42 }
+- from: 'multiline_examples.txt: Multiline tag attributes with commas and a random
+    useless pipe'
+  source: |
+    %span{foo: 'bar',
+      hello: 123, |
+      spam: 42 }
+- from: 'multiline_examples.txt: Multiline tag attributes with comma then pipe within
+    string is ignored (pipe not supported) {% haml_version >= ''5.2'' %} asdf'
+  source: |
+    %span{ foo: "bar",
+      spam: 'Text1    |
+      and more' }
+- from: 'multiline_examples.txt: Multiline tag attributes with comma then no marker
+    is ignored (multiline without comma not supported) {% haml_version >= ''5.2''
+    %} {% rubocop_version >= ''1.30'' %}'
+  source: |
+    %span{ foo: "bar",
+      spam:
+       42}
+- from: 'multiline_examples.txt: Multiline tag attributes without marker {% haml_version
+    >= ''5.2'' %}'
+  source: |
+    %span{ foo:
+      "bar"}
+- from: 'multiline_examples.txt: Multiline tag script using comma and pipe'
+  source: |
+    %tag= aa(foo: "bar", |
+      spam: 42) |
+- from: 'multiline_examples.txt: Multiline tag script using comma'
+  source: |
+    %tag= aa(foo: "bar",
+      spam: 42)
+- from: 'multiline_examples.txt: Multiline tag attributes with multiline if {% haml_version
+    >= ''5.2'' %}'
+  source: |
+    %h1{style: (if foo?
+            "color: red;"
+          else
+            (bar ? 'color:#f28e02' : '')
+          end)}
+- from: 'multiline_examples.txt: Multiline tag attributes with multiline if and a
+    child {% haml_version >= ''5.2'' %}'
+  source: |
+    %h1{style: (if foo?
+            "color: red;"
+          else
+            (bar ? 'color:#f28e02' : '')
+          end)}
+      abc
+- from: 'multiline_examples.txt: Nested multiline tag with multiline if {% haml_version
+    >= ''5.2'' %}'
+  source: |
+    %tag
+      %h1{style: (if foo?
+              "color: red;"
+            else
+              (bar ? 'color:#f28e02' : '')
+            end)}
+- from: 'placeholder_examples.txt: Has a placeholder for plain text with no interpolation'
+  source: 'Lorem Ipsum
+
+    '
+- from: 'placeholder_examples.txt: Has a placeholder for multiple lines of plain text
+    with no interpolation'
+  source: |
+    Lorem Ipsum
+    Dolor Sit Amet
+- from: 'placeholder_examples.txt: Has a placeholder for plain text with no interpolation
+    started with !'
+  source: "! Lorem Ipsum\n"
+- from: 'placeholder_examples.txt: Has a placeholder for plain text with no interpolation
+    started with &'
+  source: "& Lorem Ipsum\n"
+- from: 'placeholder_examples.txt: Has a placeholder for plain text with no interpolation
+    started with =='
+  source: "== Lorem Ipsum\n"
+- from: 'placeholder_examples.txt: Has a placeholder for plain text with no interpolation
+    started with !=='
+  source: "!== Lorem Ipsum\n"
+- from: 'placeholder_examples.txt: Has a placeholder for plain text with no interpolation
+    started with &=='
+  source: "&== Lorem Ipsum\n"
+- from: 'ruby_filter_examples.txt: that was indented by a tag'
+  source: |
+    %tag
+      :ruby
+        foo(:bar =>  123)
+- from: 'script_examples.txt: fixes a single-line one'
+  source: "= foo(:bar =>  123)\n"
+- from: 'script_examples.txt: fixes a single-line one with missing leading space'
+  source: "=foo(:bar =>  123)\n"
+- from: 'script_examples.txt: fixes a single-line one with extra leading space'
+  source: "=  foo(:bar =>  123)\n"
+- from: 'script_examples.txt: fixes a single-line one with many extra leading spaces'
+  source: "=    foo(:bar =>  123)\n"
+- from: 'script_examples.txt: fixes a single-line one that was indented by a tag'
+  source: |
+    %tag
+      - foo(:bar =>  123)
+- from: 'script_examples.txt: fixes a single-line one that was indented by a tag'
+  source: |
+    %tag
+      = foo(:bar =>  123)
+- from: 'script_examples.txt: fixes a single-line one that was indented by ruby code'
+  source: |
+    - deeper do
+      = foo(:bar =>  123)
+- from: 'script_examples.txt: leave a correct single-line as-is'
+  source: "= foo(bar: 123)\n"
+- from: 'script_examples.txt: multiple silent-scripts'
+  source: |
+    = foo(:bar =>  123)
+    = abc(:hello =>  42)
+- from: 'script_examples.txt: fixes a multi-line one'
+  source: |
+    = foo(:bar =>  123,
+          :hello =>  42,
+          :spam => 66)
+- from: 'script_examples.txt: fixes a multi-line one with spaces after the line splitting
+    comma'
+  source: "= foo(:bar =>  123,  \n      :hello =>  42)\n"
+- from: 'script_examples.txt: fixes a multi-line one with extra indent'
+  source: |
+    - deeper do
+      = foo(something ,  hello ,
+                    world  , :abc =>  42)
+- from: 'script_examples.txt: fixes a multi-line one with missing indent'
+  source: |
+    - deeper do
+      = foo(something ,  hello ,
+         world  , :abc =>  42)
+- from: 'script_examples.txt: fixes a multi-line script which corrects to more lines
+    {% rubocop_version < ''0'' %}'
+  source: |
+    Lorem Ipsum
+    - foo(:bar =>  123) if spam(ok: 'more')
+    %tag
+- from: 'script_examples.txt: fixes a multi-line script which corrects to more lines
+    {% rubocop_version < ''0'' %}'
+  source: |
+    Lorem Ipsum
+    = foo(:bar =>  123) if spam(ok: 'more')
+    %tag
+- from: 'script_examples.txt: fixes multiple silent-scripts which can be merged into
+    fewer {% rubocop_version >= ''1.5'' %}'
+  source: |
+    Lorem Ipsum
+    - if a
+      - if b
+        - foo(:bar =>  123)
+    %tag
+- from: 'script_examples.txt: fixes multiple silent-scripts which can be merged into
+    fewer {% rubocop_version >= ''1.5'' %}'
+  source: |
+    Lorem Ipsum
+    - if a
+      - if b
+        = foo(:bar =>  123)
+    %tag
+- from: 'script_examples.txt: doesn''t fix multiple out-scripts which can be merged
+    into one'
+  source: |
+    = if this_is_short
+      = this_is_short_too
+- from: 'script_examples.txt: Doesn''t move up the out script from the children to
+    the parent if'
+  source: |
+    - if a
+      = abc
+    - else
+      = bcd
+- from: 'script_examples.txt: Properly indents the markers around an else script'
+  source: |
+    - if something
+      Lorem Ipsum
+    - else
+      Dolor Sit Amet
+- from: 'script_examples.txt: Handles an anonymous block with a trailing comment'
+  source: |
+    - list.each do |var| # Some comment
+      = foo(:bar =>  123)
+- from: 'script_examples.txt: Handles a for loop'
+  source: |
+    - for value in list # rubocop:disable Style/For
+      = foo(:bar =>  value)
+- from: 'script_examples.txt: multiline block using {} containing a tag'
+  source: |
+    - deeper {
+    %tag
+    - }
+- from: 'script_examples.txt: correctly indents marker when removing indent'
+  source: |
+    - deeper do
+      %tag
+        - foo(:bar =>  123)
+    %tag
+- from: 'script_examples.txt: correctly indents marker when removing indent'
+  source: |
+    - deeper do
+      %tag
+        = foo(:bar =>  123)
+    %tag
+- from: 'script_examples.txt: Multiline script using comma and pipe (pipes are not
+    needed, so removed)'
+  source: |
+    = aa(foo: "bar", |
+      spam: 42) |
+- from: 'script_examples.txt: Multiline script using pipes'
+  source: |
+    = aa(foo: |
+      "bar", |
+      spam: 42 |
+      ) |
+- from: 'script_examples.txt: fixes a single-line one started with !='
+  source: "!= foo(:bar =>  123)\n"
+- from: 'script_examples.txt: fixes a single-line one started with &='
+  source: "&= foo(:bar =>  123)\n"
+- from: 'script_examples.txt: fixes two single-line ones started with !='
+  source: |
+    != foo(:bar =>  123)
+    != foo(:bar =>  "hi")
+- from: 'script_examples.txt: fixes two single-line ones started with &='
+  source: |
+    &= foo(:bar =>  123)
+    &= foo(:bar =>  "hi")
+- from: 'script_examples.txt: fixes two single-line ones with the first started with
+    !='
+  source: |
+    != foo(:bar =>  123)
+    = foo(:bar =>  "hi")
+- from: 'script_examples.txt: fixes two single-line ones with the first started with
+    &='
+  source: |
+    &= foo(:bar =>  123)
+    = foo(:bar =>  "hi")
+- from: 'tag_attributes_examples.txt: fixes attribute hash'
+  source: "%tag{:bar =>  123}\n"
+- from: 'tag_attributes_examples.txt: fixes attribute hash that is considered dynamic'
+  source: "%tag{:bar =>  '123'}\n"
+- from: 'tag_attributes_examples.txt: fixes multi-attributes hash'
+  source: "%tag{:bar =>  123, 'string_key'  =>  code}\n"
+- from: 'tag_attributes_examples.txt: fixes multi-line hashrocket string hash'
+  source: |
+    %tag{'bar' =>  123,
+         'string_key'  =>  code}
+- from: 'tag_attributes_examples.txt: fixes a tag with colon-style attributes and
+    classes and an id'
+  source: "%tag.class_one.class_two#with_an_id{bar:  123, hello:'42'}\n"
+- from: 'tag_attributes_examples.txt: fixes multi-attributes mixed-style hash'
+  source: "%tag{:bar =>  123, hello:  42}\n"
+- from: 'tag_attributes_examples.txt: with multiple lines'
+  source: |
+    %tag{:bar =>  123,
+         :hello =>  42}
+- from: 'tag_attributes_examples.txt: with multiple lines and extra indent'
+  source: |
+    %tag{:bar =>  123,
+            :hello =>  42}
+- from: 'tag_attributes_examples.txt: with multiple lines and missing indent'
+  source: |
+    %tag-is-long{:bar =>  123,
+      :hello =>  42}
+- from: 'tag_attributes_examples.txt: with multiple lines and less indented than the
+    wrapping tag is'
+  source: |
+    %tag
+      %tag-is-long{:bar =>  123,
+     :hello =>  42}
+- from: 'tag_attributes_examples.txt: fix attributes that were indented by a tag'
+  source: |
+    %tag
+      %tag{:bar =>  123, :hello =>  42}
+- from: 'tag_attributes_examples.txt: fix attributes that were indented by ruby code'
+  source: |
+    - deeper do
+      %tag{:bar =>  123, :hello =>  42}
+- from: 'tag_attributes_examples.txt: extracts values of old style (parens) attributes
+    so they count as used'
+  source: "%tag(bar  =  123)\n"
+- from: 'tag_attributes_examples.txt: parens attributes mark a variable as used, no
+    false UselessAssignment'
+  source: |
+    - foo = 'foo'
+    %div(foo=foo)
+- from: 'tag_attributes_examples.txt: parens attributes mark variables as used for
+    every value (#648)'
+  source: |
+    - foo = 'foo'
+    %div(foo=foo bar=foo)
+- from: 'tag_attributes_examples.txt: Tag attributes starting on next line {% haml_version
+    >= ''5.2'' %}'
+  source: |
+    .regular.html{
+      'data-very-long-so-this-cant-be-on-the-line-above': 'something',
+      :'data-it-needs-at-least-two-attributes-to-fail' => 'something'
+    }
+- from: 'tag_attributes_examples.txt: Tag attributes starting on next line with the
+    closing brace on the same line as an attribute asdasd {% haml_version >= ''5.2''
+    %}'
+  source: |
+    .regular.html{
+      'data-very-long-so-this-cant-be-on-the-line-above': 'something',
+      :'data-it-needs-at-least-two-attributes-to-fail' => 'something'}
+- from: 'tag_complex_examples.txt: Attributes and a script, where the script contains
+    a replica of the attributes'
+  source: "%tag{:bar =>  123}= foo(:bar =>  123)\n"
+- from: 'tag_complex_examples.txt: Attributes and a script, where the attributes contains
+    a replica of the script'
+  source: "%tag{:bar =>  spam(:bing =>  512)}= spam(:bing =>  512)\n"
+- from: 'tag_complex_examples.txt: Multiline attributes and single line script'
+  source: |
+    %tag{:bar =>  123,
+         :hello =>  42}= spam(:bing =>  512)
+- from: 'tag_complex_examples.txt: Multiline attributes (containing the script on
+    different line) and single line script'
+  source: |
+    %tag{:bar =>  spam(:bing =>  512),
+         :hello =>  42}= spam(:bing =>  512)
+- from: 'tag_complex_examples.txt: Multiline attributes (containing the script on
+    same line) and single line script'
+  source: |
+    %tag{:bar =>  123,
+         :hello =>  spam(:bing =>  512)}= spam(:bing =>  512)
+- from: 'tag_complex_examples.txt: Multiline attributes nesting a script'
+  source: |
+    %tag{:bar =>  123,
+         :hello =>  42}
+      = spam(:bing =>  512)
+- from: 'tag_complex_examples.txt: Short tag with multiline attributes nesting a plain'
+  source: |
+    %t{:bar =>  123,
+       :hello =>  42}
+      Lorem Ipsum
+- from: 'tag_complex_examples.txt: Mix of tags and plain text'
+  source: |
+    %h1 Lorem Ipsum
+    %p
+      Dolor Sit
+      %b Amet
+- from: 'tag_nesting_examples.txt: A tag nesting a plain doesn''t get merged by RuboCop  {%
+    rubocop_version >= ''1.5'' %}'
+  source: |
+    %tag
+      Lorem Ipsum
+- from: 'tag_nesting_examples.txt: Multiple nesting tags dont get merged by rubocop
+    {% rubocop_version >= ''1.5'' %}'
+  source: |
+    %tag
+      %tag
+        = something
+- from: 'tag_nesting_examples.txt: A nesting tag doesn''t get merged by RuboCop with
+    a nested `if` script {% rubocop_version >= ''1.5'' %}'
+  source: |
+    %tag
+      - if something
+        Lorem Ipsum
+- from: 'tag_nesting_examples.txt: A `if` script nesting a nesting tag doesn''t get
+    merged by RuboCop  {% rubocop_version >= ''1.5'' %}'
+  source: |
+    - if something
+      %tag
+        Lorem Ipsum
+- from: 'tag_plain_examples.txt: a plain tag'
+  source: "%tag hello world\n"
+- from: 'tag_plain_examples.txt: Handles tag text starting with !'
+  source: "%tag! hello world\n"
+- from: 'tag_plain_examples.txt: Handles tag text starting with &'
+  source: "%tag& Lorem Ipsum\n"
+- from: 'tag_plain_examples.txt: Handles tag text starting with =='
+  source: "%tag== hello world\n"
+- from: 'tag_plain_examples.txt: Handles tag text starting with !=='
+  source: "%tag!== hello world\n"
+- from: 'tag_plain_examples.txt: Handles tag text starting with &=='
+  source: "%tag&== hello world\n"
+- from: 'tag_script_examples.txt: fixes tag''s script'
+  source: "%tag= foo(:bar =>  123)\n"
+- from: 'tag_script_examples.txt: fixes tag''s script that was indented by a tag'
+  source: |
+    %tag
+      %tag= foo(:bar =>  123)
+- from: 'tag_script_examples.txt: fixes tag''s script that was indented by ruby code'
+  source: |
+    - deeper do
+      %tag= foo(:bar =>  123)
+- from: 'tag_script_examples.txt: ignores a commented tag''s script'
+  source: "%tag= #foo(:bar =>  123)\n"
+- from: 'tag_script_examples.txt: fixes tag''s script started with !='
+  source: "%tag!= foo(:bar =>  123)\n"
+- from: 'tag_script_examples.txt: fixes tag''s script started with &='
+  source: "%tag&= foo(:bar =>  123)\n"
+- from: alignment_tabs_spec.rb:7
+  source: "%p Hello"
+- from: alignment_tabs_spec.rb:12
+  source: "%p\n\t%span Hello\n\t%span world"
+- from: alignment_tabs_spec.rb:19
+  source: "%p\tHello"
+- from: alignment_tabs_spec.rb:24
+  source: "%p\n\t%span Hello\n\t%span\tworld"
+- from: alignment_tabs_spec.rb:78
+  source: "-# haml-lint:disable AlignmentTabs\n%p\tHello"
+- from: alt_text_spec.rb:7
+  source: "%img"
+- from: alt_text_spec.rb:13
+  source: '%img{ alt: "A relevant description" }'
+- from: class_attribute_with_static_value_spec.rb:7
+  source: "%tag"
+- from: class_attribute_with_static_value_spec.rb:13
+  source: "%tag.class"
+- from: class_attribute_with_static_value_spec.rb:19
+  source: ".class"
+- from: class_attribute_with_static_value_spec.rb:25
+  source: "%tag{ class: status }"
+- from: class_attribute_with_static_value_spec.rb:31
+  source: "%tag{ class: :status }"
+- from: class_attribute_with_static_value_spec.rb:37
+  source: "%tag{ class: 'status' }"
+- from: class_attribute_with_static_value_spec.rb:43
+  source: "%th{ class: some_method_call }"
+- from: class_attribute_with_static_value_spec.rb:49
+  source: "%th{ class: @some_ivar }"
+- from: class_attribute_with_static_value_spec.rb:67
+  source: "%th{ class: '{{value}}' }"
+- from: class_attribute_with_static_value_spec.rb:73
+  source: '%input{{type: "radio"}, "a" == "b" ? { checked: "checked" } : {}}'
+- from: class_attribute_with_static_value_spec.rb:117
+  source: "%tag.existing{ class: 'status' }"
+- from: class_attribute_with_static_value_spec.rb:126
+  source: ".foo{ class: 'status' }"
+- from: class_attribute_with_static_value_spec.rb:135
+  source: "%tag{ class: 'status', id: 'x' }"
+- from: class_attribute_with_static_value_spec.rb:146
+  source: "%tag.status{ class: 'status' }"
+- from: class_attribute_with_static_value_spec.rb:158
+  source: |-
+    %tag{
+      class: 'status' }
+- from: class_attribute_with_static_value_spec.rb:169
+  source: |-
+    -# haml-lint:disable ClassAttributeWithStaticValue
+    %tag{ class: 'status' }
+- from: classes_before_ids_spec.rb:19
+  source: ".class1.class2.class3"
+- from: classes_before_ids_spec.rb:25
+  source: "#id"
+- from: classes_before_ids_spec.rb:31
+  source: "#id1#id2#id3"
+- from: classes_before_ids_spec.rb:38
+  source: ".class1.class2.class3#id1#id2#id3"
+- from: classes_before_ids_spec.rb:44
+  source: "#id1#id2#id3.class1.class2.class3"
+- from: classes_before_ids_spec.rb:75
+  source: ".class1#id.class2"
+- from: classes_before_ids_spec.rb:85
+  source: "#id1.class#id2"
+- from: classes_before_ids_spec.rb:132
+  source: ".class1.class2#id1#id2"
+- from: classes_before_ids_spec.rb:152
+  source: |-
+    -# haml-lint:disable ClassesBeforeIds
+    #id.class
+- from: consecutive_silent_scripts_spec.rb:83
+  source: |-
+    %div
+      - a = 1
+      - b = 2
+      - c = 3
+- from: empty_object_reference_spec.rb:13
+  source: "%tag[@user]"
+- from: empty_object_reference_spec.rb:19
+  source: "%tag[@user, :greeting]"
+- from: empty_object_reference_spec.rb:25
+  source: "%tag[nil]"
+- from: empty_object_reference_spec.rb:31
+  source: "%tag[]"
+- from: empty_object_reference_spec.rb:55
+  source: "%tag.foo#bar[]"
+- from: empty_object_reference_spec.rb:64
+  source: "%tag[ ]"
+- from: empty_object_reference_spec.rb:73
+  source: "%tag[]= foo[]"
+- from: empty_object_reference_spec.rb:82
+  source: "%div[]{a: 1}"
+- from: empty_object_reference_spec.rb:91
+  source: ".foo[]"
+- from: empty_object_reference_spec.rb:109
+  source: |-
+    -# haml-lint:disable EmptyObjectReference
+    %tag[]
+- from: empty_script_spec.rb:21
+  source: |-
+    %p One
+    -
+    %p Two
+- from: empty_script_spec.rb:53
+  source: |-
+    -# haml-lint:disable EmptyScript
+    %p One
+    -
+    %p Two
+- from: final_newline_spec.rb:16
+  source: "%span\n"
+- from: final_newline_spec.rb:22
+  source: "%span"
+- from: final_newline_spec.rb:34
+  source: |+
+    %span
+
+
+- from: final_newline_spec.rb:119
+  source: |-
+    -# haml-lint:disable FinalNewline
+    %span
+- from: html_attributes_spec.rb:13
+  source: "%tag{ lang: 'en' }"
+- from: html_attributes_spec.rb:19
+  source: "%tag(lang=en)"
+- from: html_attributes_spec.rb:25
+  source: "%tag(lang=en){ attr: value }"
+- from: html_attributes_spec.rb:49
+  source: '%a(href="x" title="foo")'
+- from: html_attributes_spec.rb:58
+  source: '%input(type="text" required)'
+- from: html_attributes_spec.rb:67
+  source: '%a(href="x" data=dynamic)'
+- from: html_attributes_spec.rb:76
+  source: '%div(data-foo="bar")'
+- from: html_attributes_spec.rb:85
+  source: '%div.card(data-x="y")'
+- from: html_attributes_spec.rb:125
+  source: |-
+    -# haml-lint:disable HtmlAttributes
+    %tag(lang=en)
+- from: id_names_spec.rb:7
+  source: "%div"
+- from: id_names_spec.rb:33
+  source: "#name"
+- from: id_names_spec.rb:59
+  source: "#lisp-case"
+- from: id_names_spec.rb:85
+  source: "#camelCase"
+- from: id_names_spec.rb:111
+  source: "#PascalCase"
+- from: id_names_spec.rb:137
+  source: "#snake_case"
+- from: implicit_div_spec.rb:76
+  source: "%div.container Hello"
+- from: implicit_div_spec.rb:91
+  source: "%div#container Hello"
+- from: implicit_div_spec.rb:100
+  source: "%div.foo#bar Hello"
+- from: implicit_div_spec.rb:122
+  source: ".container Hello"
+- from: implicit_div_spec.rb:131
+  source: |-
+    -# haml-lint:disable ImplicitDiv
+    %div.foo
+- from: indentation_spec.rb:71
+  source: "%span\n\tHello"
+- from: indentation_spec.rb:98
+  source: |-
+    %span
+      Hello
+- from: inline_styles_spec.rb:7
+  source: "#p"
+- from: inline_styles_spec.rb:13
+  source: "#p{style: 'color: red'}"
+- from: instance_variables_spec.rb:28
+  source: "%p Hello, world"
+- from: instance_variables_spec.rb:36
+  source: "%p= @greeting"
+- from: instance_variables_spec.rb:42
+  source: "%p{ name: @greeting }"
+- from: instance_variables_spec.rb:49
+  source: "= :blah && @greeting"
+- from: instance_variables_spec.rb:61
+  source: "= if conditional; @true; else false; end"
+- from: multiline_pipe_spec.rb:17
+  source: "%p= This is an #{adjective} experience"
+- from: multiline_pipe_spec.rb:22
+  source: "%p One | Two | Three"
+- from: multiline_pipe_spec.rb:27
+  source: "%p This is a pipe character -> \\|"
+- from: multiline_pipe_spec.rb:43
+  source: "%p |"
+- from: no_placeholders_spec.rb:13
+  source: "%tag{ unrelated_attribute: 'placeholder' }"
+- from: no_placeholders_spec.rb:35
+  source: '%tag(placeholder="my placeholder")'
+- from: repeated_id_spec.rb:7
+  source: "#don"
+- from: repeated_id_spec.rb:13
+  source: |-
+    #don
+    .no-id
+    #don
+    #don
+- from: rubocop_spec.rb:75
+  source: "- if signed_in?(viewer)\r\n  %span Stuff"
+- from: rubocop_spec.rb:306
+  source: "= foo(:bar  =>   42)\n"
+- from: space_before_script_spec.rb:144
+  source: "%p Some #{interpolated} text"
+- from: space_before_script_spec.rb:151
+  source: '%p="Some #{interpolated} text"'
+- from: space_before_script_spec.rb:156
+  source: '%p= "Some #{interpolated} text"'
+- from: space_before_script_spec.rb:201
+  source: "=some_code"
+- from: space_before_script_spec.rb:210
+  source: "%span='there'"
+- from: space_before_script_spec.rb:228
+  source: "= some_code"
+- from: space_before_script_spec.rb:237
+  source: |-
+    -# haml-lint:disable SpaceBeforeScript
+    =some_code
+- from: space_before_script_spec.rb:246
+  source: |-
+    %tag=link_to 'Link',
+                 path
+    %tag
+- from: space_inside_hash_attributes_spec.rb:33
+  source: "%tag{lang: 'en'}"
+- from: space_inside_hash_attributes_spec.rb:46
+  source: ".some_class{lang: 'en'}"
+- from: space_inside_hash_attributes_spec.rb:59
+  source: "%tag{lang: 'en' }"
+- from: space_inside_hash_attributes_spec.rb:72
+  source: "%tag{ lang: 'en'}"
+- from: space_inside_hash_attributes_spec.rb:85
+  source: "%tag{  lang: 'en' }"
+- from: space_inside_hash_attributes_spec.rb:98
+  source: "%tag{ lang: 'en'  }"
+- from: space_inside_hash_attributes_spec.rb:246
+  source: "%tag{  lang: 'en'  }"
+- from: space_inside_hash_attributes_spec.rb:275
+  source: |-
+    -# haml-lint:disable SpaceInsideHashAttributes
+    %tag{lang: 'en'}
+- from: space_inside_hash_attributes_spec.rb:285
+  source: |-
+    %tag{lang: 'en',
+      near: true}
+- from: tag_name_spec.rb:7
+  source: "%article"
+- from: tag_name_spec.rb:12
+  source: "%BODY"
+- from: tag_name_spec.rb:17
+  source: "%someTag"
+- from: tag_name_spec.rb:22
+  source: "%some_tag"
+- from: tag_name_spec.rb:45
+  source: "%MyDiv.foo#bar Hello"
+- from: tag_name_spec.rb:63
+  source: |-
+    -# haml-lint:disable TagName
+    %DIV
+- from: tag_name_spec.rb:73
+  source: "%DIV"
+- from: trailing_empty_lines_spec.rb:13
+  source: "%h1 Hello\n"
+- from: trailing_empty_lines_spec.rb:19
+  source: "%h1 Hello\n\n"
+- from: trailing_empty_lines_spec.rb:49
+  source: |+
+    %h1 Hello
+
+
+
+- from: trailing_empty_lines_spec.rb:77
+  source: |+
+    -# haml-lint:disable TrailingEmptyLines
+    %h1 Hello
+
+- from: trailing_whitespace_spec.rb:59
+  source: "%p Hello   \n%p\tWorld\t"
+- from: trailing_whitespace_spec.rb:79
+  source: "-# haml-lint:disable TrailingWhitespace\n%p keep me   "
+- from: trailing_whitespace_spec.rb:89
+  source: |
+    %p Hello
+    %p World
+- from: trailing_whitespace_spec.rb:114
+  source: "%p Hello   "
+- from: unescaped_html_spec.rb:7
+  source: "= user_input"
+- from: unescaped_html_spec.rb:12
+  source: "!= user_input"
+- from: unescaped_html_spec.rb:17
+  source: "!~ user_input"
+- from: unescaped_html_spec.rb:22
+  source: "~ user_input"
+- from: unescaped_html_spec.rb:27
+  source: "! Hello #{user.name}"
+- from: unescaped_html_spec.rb:32
+  source: Just some static text
+- from: unescaped_html_spec.rb:37
+  source: "%p! Just static text"
+- from: unescaped_html_spec.rb:42
+  source: "%p= user_input"
+- from: unescaped_html_spec.rb:47
+  source: "%p!= user_input"
+- from: unescaped_html_spec.rb:52
+  source: "%p!~ user_input"
+- from: unescaped_html_spec.rb:57
+  source: "%p.card#main!= user_input"
+- from: unescaped_html_spec.rb:62
+  source: '%p{ title: "t" }!= user_input'
+- from: unescaped_html_spec.rb:67
+  source: "%p<>!= user_input"
+- from: unescaped_html_spec.rb:72
+  source: "%p<>= user_input"
+- from: unescaped_html_spec.rb:77
+  source: "%p"
+- from: unescaped_html_spec.rb:82
+  source: "= a != b"
+- from: unescaped_html_spec.rb:87
+  source: "%p= a != b"
+- from: unnecessary_interpolation_spec.rb:7
+  source: "%tag Some inline text"
+- from: unnecessary_interpolation_spec.rb:12
+  source: "%tag Some #{interpolated} text"
+- from: unnecessary_interpolation_spec.rb:17
+  source: "%tag #{interpolation} -- #{more_interpolation}"
+- from: unnecessary_interpolation_spec.rb:22
+  source: "%tag #{only_interpolation}"
+- from: unnecessary_interpolation_spec.rb:35
+  source: "%tag= ab"
+- from: unnecessary_interpolation_spec.rb:43
+  source: "%tag #{foo}"
+- from: unnecessary_interpolation_spec.rb:58
+  source: "%tag.cls#id #{foo}"
+- from: unnecessary_interpolation_spec.rb:67
+  source: "%tag{a: 1} #{foo}"
+- from: unnecessary_interpolation_spec.rb:76
+  source: "%tag #{user.name}"
+- from: unnecessary_interpolation_spec.rb:85
+  source: "%tag #{t('.x')}"
+- from: unnecessary_interpolation_spec.rb:94
+  source: '%tag= "#{foo}"'
+- from: unnecessary_interpolation_spec.rb:103
+  source: "%tag Some #{x} text"
+- from: unnecessary_interpolation_spec.rb:112
+  source: |-
+    -# haml-lint:disable UnnecessaryInterpolation
+    %tag #{foo}
+- from: unnecessary_string_output_spec.rb:19
+  source: '%tag= "Some #{interpolation} text"'
+- from: unnecessary_string_output_spec.rb:24
+  source: "%tag Some #{interpolation} text"
+- from: unnecessary_string_output_spec.rb:29
+  source: '%tag "Some #{interpolation} text"'
+- from: unnecessary_string_output_spec.rb:34
+  source: "%tag 'Some text'"
+- from: unnecessary_string_output_spec.rb:39
+  source: '= "hello #{world}"'
+- from: unnecessary_string_output_spec.rb:44
+  source: "= 'hello world'"
+- from: unnecessary_string_output_spec.rb:64
+  source: = "/ Something"
+- from: unnecessary_string_output_spec.rb:70
+  source: = "# Something"
+- from: unnecessary_string_output_spec.rb:76
+  source: = "- Something"
+- from: unnecessary_string_output_spec.rb:82
+  source: = "= Something"
+- from: unnecessary_string_output_spec.rb:88
+  source: = "% Something"
+- from: unnecessary_string_output_spec.rb:94
+  source: = "~ Something"
+- from: unnecessary_string_output_spec.rb:100
+  source: '= "/ #{interpolation}"'
+- from: unnecessary_string_output_spec.rb:106
+  source: = "#{variable}"
+- from: unnecessary_string_output_spec.rb:112
+  source: = "#{price}\u202F\u0243"
+- from: unnecessary_string_output_spec.rb:118
+  source: = "first\tsecond"
+- from: unnecessary_string_output_spec.rb:124
+  source: '= "#{label}: "'
+- from: unnecessary_string_output_spec.rb:130
+  source: '= " #{value}"'
+- from: unnecessary_string_output_spec.rb:136
+  source: '= "#{first} and #{second}"'
+- from: unnecessary_string_output_spec.rb:148
+  source: "#{quantity} x #{amount} = #{price}"
+- from: unnecessary_string_output_spec.rb:172
+  source: '%p.foo{ id: "x" }= "bar #{value}"'
+- from: unnecessary_string_output_spec.rb:208
+  source: "= 'a #{foo} b'"
+- from: unnecessary_string_output_spec.rb:229
+  source: '%tag!= "un #{safe}"'
+- from: unnecessary_string_output_spec.rb:260
+  source: |-
+    -# haml-lint:disable UnnecessaryStringOutput
+    = "hello"
+- from: view_length_spec.rb:7
+  source: |-
+    a
+    b
+    c
+- from: edge case
+  source: |-
+    - # comment
+    %p x
+- from: edge case
+  source: |-
+    -# comment
+    %p x
+- from: edge case
+  source: "%p #{x}"
+- from: edge case
+  source: "%p= x"
+- from: edge case
+  source: "%p!= x"
+- from: edge case
+  source: "%p&= x"
+- from: edge case
+  source: "!= x"
+- from: edge case
+  source: "&= x"
+- from: edge case
+  source: "%a{href: x}(title=y)[@obj]"
+- from: edge case
+  source: "%a(title=y){href: x}"
+- from: edge case
+  source: "%a[@obj]{href: x}(title=y)"
+- from: edge case
+  source: "%p{class: x}(class=y)"
+- from: edge case
+  source: "%div[nil]"
+- from: edge case
+  source: "%div[@obj, :pre]"
+- from: edge case
+  source: "%div.a[@obj]{class: x}"
+- from: edge case
+  source: "%div#a[@obj]"
+- from: edge case
+  source: "%p &nbsp;"
+- from: edge case
+  source: |-
+    %p<
+      = x
+- from: edge case
+  source: |-
+    %p>
+      %span x
+- from: edge case
+  source: "%img{src: x}/"
+- from: edge case
+  source: "%br/"
+- from: edge case
+  source: "= x if y"
+- from: edge case
+  source: |-
+    - x = 1
+    = x
