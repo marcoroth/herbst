@@ -131,7 +131,7 @@ module Herbst
 
         case item[1]
         when :tag
-          !Herb::HTML::Elements::INLINE_ELEMENTS.include?(item[2].to_s)
+          !Herb::HTML::Elements::INLINE_ELEMENTS.include?(item[2].to_s.downcase)
         when :doctype
           true
         else
@@ -223,6 +223,7 @@ module Herbst
 
         if Herb::HTML::Util.void_element?(name.to_s)
           raise Herbst::UnsupportedError, "`#{name}` is a void element and can't have content" unless join(prepare([content]), depth).empty?
+          return [element(name.to_s, attributes: attributes), void_closing(name.to_s)] unless content.nil? || name.to_s == name.to_s.downcase
 
           return [element(name.to_s, attributes: attributes)]
         end

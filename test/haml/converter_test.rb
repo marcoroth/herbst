@@ -190,6 +190,13 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
     assert_equal "<div>\n  <style scoped>\n    a { color: <%== b %>; }\n  </style>\n</div>\n", to_erb("%div\n  :scoped_css\n    a { color: \#{b}; }")
   end
 
+  it "closes void elements Haml doesn't close itself" do
+    assert_equal %(<IMG src="a"><%== "</IMG>" %>\n), to_erb(%(%IMG{src: "a"}))
+    assert_equal %(<Br><%== "</Br>" %>\n), to_erb("%Br")
+    assert_equal %(<IMG>\n), to_erb("%IMG/")
+    assert_equal %(<img src="a">\n), to_erb(%(%img{src: "a"}))
+  end
+
   it "rejects a void element with content" do
     { "%br\n  text" => "line 1: `br`", "%p\n  %input checked" => "line 2: `input`", "%img{src: \"a\"}= value" => "line 1: `img`" }.each do |source, prefix|
       error = assert_raises(Herbst::UnsupportedError) { Herbst::Haml.to_erb(source) }
