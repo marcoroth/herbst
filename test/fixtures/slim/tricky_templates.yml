@@ -1,0 +1,414 @@
+# Templates that render the same with Slim and with Herbst's ERB. Most come from the specs of
+# slim-lint (https://github.com/sds/slim-lint), see slim-lint-LICENSE.md. Entries marked "edge case" were written for Herbst.
+- from: comment_control_statement_spec.rb:35
+  source: |2
+          -# Template Dependency: some/partial
+          = render some_helper_method_that_returns_a_partial_name
+- from: comment_control_statement_spec.rb:69
+  source: |
+    p
+      -# A comment
+- from: consecutive_control_statements_spec.rb:9
+  source: |2
+          p Hello world
+          - some_code
+          a href="link"
+- from: consecutive_control_statements_spec.rb:19
+  source: |2
+          p Hello world
+          - some_code
+          - some_more_code
+          a href="link"
+- from: consecutive_control_statements_spec.rb:30
+  source: |2
+          p Hello world
+          - some_code
+          - some_more_code
+          - yet_more_code
+          a href="link"
+- from: consecutive_control_statements_spec.rb:42
+  source: |2
+          p Hello world
+          - some_code
+          - some_more_code
+          - yet_more_code
+          a href="link"
+          - again_some_code
+          - again_some_more_code
+          - again_yet_more_code
+- from: consecutive_control_statements_spec.rb:58
+  source: |2
+          p Hello world
+          - if some_condition
+            - some_code
+          - elsif some_other_condition
+            - some_other_code
+          - else
+            - some_else_code
+          a href="link"
+- from: control_statement_spacing_spec.rb:9
+  source: div= bad
+- from: control_statement_spacing_spec.rb:15
+  source: div =bad
+- from: control_statement_spacing_spec.rb:21
+  source: div=bad
+- from: control_statement_spacing_spec.rb:27
+  source: div  =bad
+- from: control_statement_spacing_spec.rb:33
+  source: div=  bad
+- from: control_statement_spacing_spec.rb:39
+  source: "#submit= bad"
+- from: control_statement_spacing_spec.rb:45
+  source: "#submit =bad"
+- from: control_statement_spacing_spec.rb:51
+  source: "#submit=bad"
+- from: control_statement_spacing_spec.rb:57
+  source: ".some-class#submit=bad"
+- from: control_statement_spacing_spec.rb:63
+  source: "#submit  =bad"
+- from: control_statement_spacing_spec.rb:69
+  source: "#submit=  bad"
+- from: control_statement_spacing_spec.rb:75
+  source: ".klass= bad"
+- from: control_statement_spacing_spec.rb:81
+  source: ".klass =bad"
+- from: control_statement_spacing_spec.rb:87
+  source: ".klass=bad"
+- from: control_statement_spacing_spec.rb:93
+  source: ".klass  =bad"
+- from: control_statement_spacing_spec.rb:99
+  source: ".klass=  bad"
+- from: control_statement_spacing_spec.rb:105
+  source: ".some-klass= bad"
+- from: control_statement_spacing_spec.rb:111
+  source: ".some-klass =bad"
+- from: control_statement_spacing_spec.rb:117
+  source: ".some-klass=bad"
+- from: control_statement_spacing_spec.rb:123
+  source: ".some-klass  =bad"
+- from: control_statement_spacing_spec.rb:129
+  source: ".some-klass=  bad"
+- from: control_statement_spacing_spec.rb:135
+  source: div =bad = 1
+- from: control_statement_spacing_spec.rb:141
+  source: div= bad = 1
+- from: control_statement_spacing_spec.rb:147
+  source: div  = bad = 1
+- from: control_statement_spacing_spec.rb:155
+  source: div = ok=1
+- from: control_statement_spacing_spec.rb:161
+  source: div - ok
+- from: control_statement_spacing_spec.rb:167
+  source: "= ok"
+- from: control_statement_spacing_spec.rb:173
+  source: a href=ok
+- from: control_statement_spacing_spec.rb:180
+  source: title =< "Something"
+- from: control_statement_spacing_spec.rb:186
+  source: title=< "Something"
+- from: control_statement_spacing_spec.rb:192
+  source: title =<"Something"
+- from: control_statement_spacing_spec.rb:200
+  source: title => "Something"
+- from: control_statement_spacing_spec.rb:206
+  source: title=> "Something"
+- from: control_statement_spacing_spec.rb:212
+  source: title =>"Something"
+- from: control_statement_spacing_spec.rb:220
+  source: title =<> "Something"
+- from: control_statement_spacing_spec.rb:226
+  source: title=<> "Something"
+- from: control_statement_spacing_spec.rb:232
+  source: title =<>"Something"
+- from: control_statement_spacing_spec.rb:240
+  source: title == "Something"
+- from: control_statement_spacing_spec.rb:246
+  source: title== "Something"
+- from: control_statement_spacing_spec.rb:252
+  source: title =="Something"
+- from: control_statement_spacing_spec.rb:260
+  source: title ==< "Something"
+- from: control_statement_spacing_spec.rb:266
+  source: title==< "Something"
+- from: control_statement_spacing_spec.rb:272
+  source: title ==<"Something"
+- from: control_statement_spacing_spec.rb:280
+  source: title ==> "Something"
+- from: control_statement_spacing_spec.rb:286
+  source: title==> "Something"
+- from: control_statement_spacing_spec.rb:292
+  source: title ==>"Something"
+- from: control_statement_spacing_spec.rb:300
+  source: title ==<> "Something"
+- from: control_statement_spacing_spec.rb:306
+  source: title==<> "Something"
+- from: control_statement_spacing_spec.rb:312
+  source: title ==<>"Something"
+- from: control_statement_spacing_spec.rb:429
+  source: div  =  bad
+- from: control_statement_spacing_spec.rb:447
+  source: title==<>bad
+- from: control_statement_spacing_spec.rb:456
+  source: |
+    p
+      span= foo
+- from: control_statement_spacing_spec.rb:494
+  source: |
+    p
+      -bad
+- from: embedded_engines_spec.rb:9
+  source: |2
+          h1 heading
+
+          javascript:
+            alert('foo')
+
+          css:
+            h1 {
+              font-size: 10px;
+            }
+- from: embedded_engines_spec.rb:50
+  source: |2
+          html
+            head
+              javascript:
+                alert('foo')
+
+              css:
+                h1 {
+                  font-size: 10px;
+                }
+            body
+              h1 Test
+- from: empty_control_statement_spec.rb:36
+  source: |
+    p Hello
+    -
+    p World
+- from: empty_lines_spec.rb:9
+  source: |2-
+
+    .style
+- from: empty_lines_spec.rb:15
+  source: |-
+    .style
+
+
+    .other
+- from: empty_lines_spec.rb:21
+  source: |-
+    .style
+
+
+
+    .other
+- from: empty_lines_spec.rb:27
+  source: |-
+    .style
+
+    .other
+- from: instance_variables_spec.rb:9
+  source: "      h1 Hello world!\n"
+- from: instance_variables_spec.rb:17
+  source: |2
+          - if "@harmless_variable"
+            = "@another_harmless_variable"
+          p @and_another
+          ' #{"@and_another"}
+- from: instance_variables_spec.rb:28
+  source: |2
+          - if @world
+            ' hello world
+          - call(arg: @hello)
+- from: instance_variables_spec.rb:39
+  source: |2
+          p
+            ' hello
+            = @world
+          == call(arg: @hello)
+          span = @some_variable
+- from: instance_variables_spec.rb:62
+  source: "      ' #{@hello}\n"
+- from: line_length_spec.rb:9
+  source: |2
+          p
+            = link_to 'Foobar', this_is_a_really_really_really_really_really_long_method_name
+            | This line is short
+- from: line_length_spec.rb:21
+  source: |2
+          p
+            = link_to 'Foobar', a_short_method
+            | This line is short
+- from: quote_consistency_spec.rb:9
+  source: |2
+          .container
+          p Hello World
+- from: quote_consistency_spec.rb:18
+  source: '      .title "Hello World"
+
+    '
+- from: quote_consistency_spec.rb:34
+  source: "      .title 'Hello World'\n"
+- from: quote_consistency_spec.rb:50
+  source: |2
+          .title "Hello 'World'!"
+          .title 'Hello "World"!'
+- from: quote_consistency_spec.rb:69
+  source: '      .input name=''test-name'' value="test-value"
+
+    '
+- from: quote_consistency_spec.rb:93
+  source: "      .container\n"
+- from: quote_consistency_spec.rb:104
+  source: '        .title "Hello World"
+
+    '
+- from: quote_consistency_spec.rb:114
+  source: .button title="Hello" data='He said "Hello"'
+- from: quote_consistency_spec.rb:126
+  source: "        .title 'Hello World'\n"
+- from: redundant_div_spec.rb:9
+  source: "      div Hello world\n"
+- from: redundant_div_spec.rb:17
+  source: '      div class="class" Hello World
+
+    '
+- from: redundant_div_spec.rb:25
+  source: '      div id="identifier" Hello World
+
+    '
+- from: redundant_div_spec.rb:33
+  source: "      div.class Hello world\n"
+- from: redundant_div_spec.rb:41
+  source: "      div#identifier Hello world\n"
+- from: redundant_div_spec.rb:49
+  source: "      .class Hello\n"
+- from: redundant_div_spec.rb:57
+  source: "      #identifier Hello\n"
+- from: redundant_div_spec.rb:65
+  source: |2
+          tag
+            child
+              div.class
+- from: redundant_div_spec.rb:75
+  source: |2
+          div.class
+            div.class2
+- from: redundant_div_spec.rb:116
+  source: 'p title="keep": div.b'
+- from: redundant_div_spec.rb:125
+  source: div.class Hello world
+- from: redundant_div_spec.rb:134
+  source: div#identifier Hello world
+- from: redundant_div_spec.rb:143
+  source: |
+    tag
+      div.class
+- from: rubocop_spec.rb:20
+  source: |2
+        span To be
+        span = "or not"
+        span to be
+- from: rubocop_spec.rb:102
+  source: |
+    - href = helper( \
+      value)
+    = href
+- from: strict_locals_missing_spec.rb:21
+  source: |2
+          h1 Hello
+          = call(foo, bar)
+          /# locals: (foo:, bar:)
+- from: strict_locals_missing_spec.rb:31
+  source: h1 hello
+- from: tab_spec.rb:9
+  source: "      .container\n      \tp Hello World\n"
+- from: tab_spec.rb:19
+  source: |2
+          .container
+            p Hello World
+- from: tag_attribute_spec.rb:13
+  source: 'p style="{ color: red; }"'
+- from: tag_attribute_spec.rb:23
+  source: 'P STYLE="{ color: red; }"'
+- from: tag_attribute_spec.rb:33
+  source: style media="all"
+- from: tag_case_spec.rb:9
+  source: img src="images/cat.gif"
+- from: tag_case_spec.rb:45
+  source: |
+    doctype html
+    html
+      BODY
+- from: tag_spec.rb:13
+  source: a href="/foo"
+- from: tag_spec.rb:23
+  source: A href="/foo"
+- from: tag_spec.rb:33
+  source: textarea name="foo"
+- from: trailing_blank_lines_spec.rb:9
+  source: ".style"
+- from: trailing_blank_lines_spec.rb:15
+  source: |-
+    .style
+      .other
+- from: trailing_blank_lines_spec.rb:21
+  source: ".style\n\n"
+- from: trailing_blank_lines_spec.rb:27
+  source: ".style\n"
+- from: trailing_blank_lines_spec.rb:33
+  source: |
+    .style
+      .other
+- from: trailing_whitespace_spec.rb:15
+  source: ".style      "
+- from: trailing_whitespace_spec.rb:27
+  source: ".style\t"
+- from: trailing_whitespace_spec.rb:33
+  source: ".style\n "
+- from: zwsp_spec.rb:9
+  source: "      | Hello ZWSP​\n"
+- from: zwsp_spec.rb:17
+  source: "      | Hello without ZWSP\n"
+- from: zwsp_spec.rb:33
+  source: "| Hello ZWSP​"
+- from: edge case
+  source: |-
+    - # comment
+    p x
+- from: edge case
+  source: |-
+    -# comment
+    p x
+- from: edge case
+  source: p =< x
+- from: edge case
+  source: p => x
+- from: edge case
+  source: p =<> x
+- from: edge case
+  source: p=< x
+- from: edge case
+  source: p==< x
+- from: edge case
+  source: p ==> x
+- from: edge case
+  source: |-
+    a> x
+    b< y
+- from: edge case
+  source: a<> x
+- from: edge case
+  source: |-
+    p
+      = x
+      =< y
+      => z
+- from: edge case
+  source: 'p #{x}'
+- from: edge case
+  source: p = x
+- from: edge case
+  source: p == x
+- from: edge case
+  source: 'p: a: b x'
