@@ -5,6 +5,10 @@ module Herbst
     class Attributes
       include Builder
 
+      RUNTIME_BUILDER: String
+
+      RUNTIME_OUTPUT: String
+
       attr_writer declared: Array[Symbol]
 
       @declared: Array[Symbol]
@@ -49,8 +53,8 @@ module Herbst
       # : (String) -> Array[Herb::AST::Node]?
       def split_interpolation: (String) -> Array[Herb::AST::Node]?
 
-      # : (::Haml::Parser::ParseNode, Array[String]) -> Array[Herb::AST::Node]
-      def fallback: (::Haml::Parser::ParseNode, Array[String]) -> Array[Herb::AST::Node]
+      # : (Hash[Symbol, untyped]) -> Herb::AST::ERBUnlessNode
+      def runtime_attributes: (Hash[Symbol, untyped]) -> Herb::AST::ERBUnlessNode
 
       # : (String) -> bool
       def literal?: (String) -> bool
@@ -60,9 +64,6 @@ module Herbst
 
       # : (String) -> String
       def escape: (String) -> String
-
-      # : (::Haml::Parser::ParseNode, String) -> void
-      def warn: (::Haml::Parser::ParseNode, String) -> void
     end
   end
 end

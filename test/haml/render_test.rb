@@ -3,6 +3,7 @@
 require "test_helper"
 require "haml"
 require "herb/engine"
+require "open3"
 
 class Herbst::Haml::RenderTest < Minitest::Spec
   include ConversionHelper
@@ -13,6 +14,17 @@ class Herbst::Haml::RenderTest < Minitest::Spec
     def initialize(value)
       @value = value
     end
+  end
+
+  class BlogPost
+    attr_reader :id
+
+    def initialize(id) = @id = id
+  end
+
+  class Tagged
+    def id = nil
+    def haml_object_ref = "custom"
   end
 
   class Scope
@@ -87,6 +99,47 @@ class Herbst::Haml::RenderTest < Minitest::Spec
     it "renders the tag `#{source}` like Haml" do
       assert_renders_like_haml(source, "a<b")
     end
+  end
+
+  [
+    "%div[value]", "%div[value, :pre]", "%div.a#b[value]{class: \"c\"}", "%a(title=\"t\"){href: \"/\"}[value]", "%div[nil]",
+    "%input{**{type: \"radio\", checked: value.nil?, data: {a_b: true, c: nil}}}", "%p{{class: [\"x\", nil]}, value ? {id: [1, nil, 2]} : {}}",
+    "%a{**{title: nil, class: \"a b a\"}}(class=\"b c\")", "%p{{aria: {label: \"<\"}}, {aria: {hidden: true}}}"
+  ].each do |source|
+    it "renders the runtime attributes `#{source}` like Haml" do
+      [BlogPost.new(7), BlogPost.new(nil), Tagged.new, nil].each { |value| assert_renders_like_haml(source, value) }
+    end
+  end
+
+  it "raises like Haml for attributes that aren't a hash" do
+    source = "%tag{ value }"
+
+    assert_raises(ArgumentError) { Haml::Template.new { source }.render(ValueScope.new(:sym)) }
+    assert_raises(ArgumentError) { ValueScope.new(:sym).instance_eval(Herb::Engine.new(Herbst::Haml.to_erb(source), escape: true).src) }
+  end
+
+  it "escapes `html_safe` runtime attribute values like Haml under Active Support" do
+    script = <<~SCRIPT
+      require "active_support"
+      require "active_support/core_ext/string/output_safety"
+      require "haml"
+      require "herb/engine"
+      require "herbst"
+
+      scope = Struct.new(:value).new("a &amp; b".html_safe)
+
+      ARGV.each do |source|
+        puts Haml::Template.new { source }.render(scope).strip
+        puts scope.instance_eval(Herb::Engine.new(Herbst::Haml.to_erb(source), escape: true).src).strip
+      end
+    SCRIPT
+
+    sources = ["%p{**{title: value}}", "%p{{title: value}, {}}", "%p{title: value}", "%p{data: {a: value}}"]
+    stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__), "-e", script, *sources)
+
+    assert status.success?, stderr
+    stdout.lines.each_slice(2) { |expected, actual| assert_equal expected, actual }
+    assert_equal sources.size * 2, stdout.lines.size
   end
 
   private
