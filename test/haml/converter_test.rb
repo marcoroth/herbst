@@ -9,6 +9,18 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
     assert_equal "<p>Hello</p>\n", to_erb("%p Hello")
   end
 
+  it "rejects a Haml version that misparses nested attribute hashes" do
+    attributes = Haml::Parser::DynamicAttributes.new(nil, "{a: {b: 1}")
+    tag = Struct.new(:value).new({ dynamic_attributes: attributes })
+    parser = Struct.new(:root) { def call(_template) = root }.new(Struct.new(:children).new([tag]))
+
+    Haml::Parser.stub(:new, ->(_options) { parser }) do
+      error = assert_raises(Herbst::Error) { Herbst::Haml.to_erb("%p a") }
+
+      assert_equal "Haml #{Haml::VERSION} can't parse nested attribute hashes with Prism #{Prism::VERSION}. Update the haml gem to 7.5.2 or later.", error.message
+    end
+  end
+
   it "converts implicit divs with class and id" do
     assert_equal %(<div class="a b" id="main"></div>\n), to_erb("#main.a.b")
   end

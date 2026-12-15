@@ -24,6 +24,8 @@ module Herbst
       def initialize(options = {})
         super()
 
+        Herbst::Haml.check_parser!
+
         @options = { escape_html: true }.merge(options)
         @attributes = Attributes.new(@warnings)
         @filters = Filters.new(self)
