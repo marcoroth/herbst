@@ -150,6 +150,15 @@ class Herbst::Haml::ConverterTest < Minitest::Spec
     assert_equal "<!DOCTYPE html>\n", to_erb("!!! 5")
   end
 
+  ["basic", "mobile", "foo"].each do |type|
+    it "rejects the doctype `#{type}` like Haml" do
+      error = assert_raises(Herbst::UnsupportedError) { to_erb("%p\n!!! #{type}") }
+
+      assert_equal "line 2: `!!! #{type}` is not supported: Invalid doctype #{type}", error.message
+      assert_raises(Temple::FilterError) { Haml::Template.new { "!!! #{type}" } }
+    end
+  end
+
   it "converts whitespace removal" do
     assert_equal "<p>a</p><img><p>b</p>\n", to_erb("%p a\n%img>\n%p b")
     assert_equal "<p><span>a</span></p>\n", to_erb("%p<\n  %span a")

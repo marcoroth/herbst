@@ -111,6 +111,12 @@ class Herbst::Haml::RenderTest < Minitest::Spec
     end
   end
 
+  ["!!!", "!!! 5", "!!! 1.1", "!!! Strict", "!!! Transitional", "!!! Frameset", "!!! RDFa", "!!! XML", "!!! Strict\n%html\n  %p a"].each do |source|
+    it "renders the doctype `#{source}` like Haml" do
+      assert_renders_like_haml(source, nil)
+    end
+  end
+
   it "raises like Haml for attributes that aren't a hash" do
     source = "%tag{ value }"
 

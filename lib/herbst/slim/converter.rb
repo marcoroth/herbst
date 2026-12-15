@@ -323,9 +323,7 @@ module Herbst
 
       #: (String) -> Array[Herb::AST::Node]
       def convert_doctype(type)
-        html = Temple::HTML::Fast.new(format: :html).call([:html, :doctype, type])[1]
-
-        Herb.parse(html, track_whitespace: true).value.children
+        doctype_nodes(Temple::HTML::Fast.new(format: ::Slim::Engine.options[:format]).call([:html, :doctype, type])[1])
       rescue Temple::FilterError => e
         raise Herbst::UnsupportedError, "`doctype #{type}` is not supported: #{e.message}"
       end

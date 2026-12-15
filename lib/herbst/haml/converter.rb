@@ -10,6 +10,7 @@ module Herbst
     class Converter < Herbst::Converter
       MID_BLOCK_KEYWORDS = ::Haml::Parser::MID_BLOCK_KEYWORDS - ["end"] #: Array[String]
       ESCAPED_INTERPOLATION = /\AHaml::Util\.escape_html_safe\(\((.*)\)\.to_s\)\z/m #: Regexp
+      RDFA_DOCTYPE = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML+RDFa 1.0//EN" "http://www.w3.org/MarkUp/DTD/xhtml-rdfa-1.dtd">' #: String
 
       # @rbs!
       #   type haml_clause = [::Haml::Parser::ParseNode, Array[::Haml::Parser::ParseNode]]
@@ -213,12 +214,15 @@ module Herbst
         comment(body)
       end
 
-      #: (::Haml::Parser::ParseNode) -> (Herb::AST::HTMLDoctypeNode | Array[Herb::AST::Node])
+      #: (::Haml::Parser::ParseNode) -> Array[Herb::AST::Node]
       def convert_doctype(node)
-        type = node.value[:type].to_s.downcase
+        type = node.value[:type].to_s
         return [] if type == "xml"
+        return doctype_nodes(RDFA_DOCTYPE) if type == "rdfa"
 
-        doctype(" html")
+        doctype_nodes(Temple::HTML::Fast.new(format: :html).call([:html, :doctype, type.empty? ? "html" : type])[1])
+      rescue Temple::FilterError => e
+        raise Herbst::UnsupportedError.new("`!!! #{type}` is not supported: #{e.message}", node.line)
       end
 
       #: (::Haml::Parser::ParseNode) -> (Herb::AST::ERBCommentNode | Array[Herb::AST::Node])

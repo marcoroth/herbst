@@ -76,6 +76,11 @@ module Herbst
       Herb.parse(IdentityPrinter.print(document), track_whitespace: true).value
     end
 
+    #: (String) -> Array[Herb::AST::Node]
+    def doctype_nodes(html)
+      Herb.parse(html, track_whitespace: true).value.children
+    end
+
     #: (Integer) -> String
     def newline(depth)
       "\n#{INDENT * depth}"

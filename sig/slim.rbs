@@ -3,6 +3,10 @@
 module Slim
   VERSION: String
 
+  class Engine
+    def self.options: () -> untyped
+  end
+
   class Parser
     @line: String
 
