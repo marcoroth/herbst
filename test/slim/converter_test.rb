@@ -265,6 +265,13 @@ class Herbst::Slim::ConverterTest < Minitest::Spec
     assert_equal "<!--[if IE]>\n  <p>ie</p>\n<![endif]-->", slim_to_erb("/[if IE]\n  p ie")
   end
 
+  it "rejects a doctype that Slim rejects" do
+    error = assert_raises(Herbst::UnsupportedError) { Herbst::Slim.to_erb("doctype foo") }
+
+    assert_equal "`doctype foo` is not supported: Invalid doctype foo", error.message
+    assert_raises(Temple::FilterError) { Slim::Template.new { "doctype foo" } }
+  end
+
   it "converts embedded engines" do
     assert_equal "<script>alert(<%= x %>);</script>", slim_to_erb("javascript:\n  alert(\#{x});")
     assert_equal "<style>p { color: red; }</style>", slim_to_erb("css:\n  p { color: red; }")

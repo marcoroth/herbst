@@ -94,9 +94,6 @@ module Herbst
     # : (Array[Herb::AST::Node]) -> Herb::AST::HTMLCommentNode
     def comment: (Array[Herb::AST::Node]) -> Herb::AST::HTMLCommentNode
 
-    # : (String) -> Herb::AST::HTMLDoctypeNode
-    def doctype: (String) -> Herb::AST::HTMLDoctypeNode
-
     # : (String) -> Herb::AST::XMLDeclarationNode
     def xml_declaration: (String) -> Herb::AST::XMLDeclarationNode
 

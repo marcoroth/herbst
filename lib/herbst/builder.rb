@@ -305,15 +305,6 @@ module Herbst
       )
     end
 
-    #: (String) -> Herb::AST::HTMLDoctypeNode
-    def doctype(content)
-      Herb::AST::HTMLDoctypeNode.build(
-        tag_opening: token("TOKEN_HTML_DOCTYPE", "<!DOCTYPE"),
-        children: [literal(content)],
-        tag_closing: token("TOKEN_HTML_TAG_END", ">")
-      )
-    end
-
     #: (String) -> Herb::AST::XMLDeclarationNode
     def xml_declaration(content)
       Herb::AST::XMLDeclarationNode.build(

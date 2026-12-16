@@ -39,6 +39,9 @@ module Herbst
     # : (Herb::AST::DocumentNode) -> Herb::AST::DocumentNode
     def finish: (Herb::AST::DocumentNode) -> Herb::AST::DocumentNode
 
+    # : (String) -> Array[Herb::AST::Node]
+    def doctype_nodes: (String) -> Array[Herb::AST::Node]
+
     # : (Integer) -> String
     def newline: (Integer) -> String
 

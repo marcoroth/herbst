@@ -45,6 +45,14 @@ class Herbst::Slim::RenderTest < Minitest::Spec
     end
   end
 
+  ["html", "5", "1.1", "strict", "transitional", "frameset", "basic", "mobile", "svg", "xml", "xml ISO-8859-1"].each do |type|
+    it "renders `doctype #{type}` like Slim" do
+      source = "doctype #{type}"
+
+      assert_equal Slim::Template.new { source }.render, Object.new.instance_eval(Herb::Engine.new(Herbst::Slim.to_erb(source), escape: true).src).strip
+    end
+  end
+
   it "renders raw dynamic attributes escaped, since Herb escapes all attribute output" do
     source = "p title==value"
 

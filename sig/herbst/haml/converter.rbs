@@ -11,6 +11,8 @@ module Herbst
 
       ESCAPED_INTERPOLATION: Regexp
 
+      RDFA_DOCTYPE: String
+
       type haml_clause = [ ::Haml::Parser::ParseNode, Array[::Haml::Parser::ParseNode] ]
 
       @nuke_inner: Array[bool?]
@@ -59,8 +61,8 @@ module Herbst
       # : (::Haml::Parser::ParseNode, Integer) -> (Herb::AST::Node | Array[Herb::AST::Node])
       def convert_comment: (::Haml::Parser::ParseNode, Integer) -> (Herb::AST::Node | Array[Herb::AST::Node])
 
-      # : (::Haml::Parser::ParseNode) -> (Herb::AST::HTMLDoctypeNode | Array[Herb::AST::Node])
-      def convert_doctype: (::Haml::Parser::ParseNode) -> (Herb::AST::HTMLDoctypeNode | Array[Herb::AST::Node])
+      # : (::Haml::Parser::ParseNode) -> Array[Herb::AST::Node]
+      def convert_doctype: (::Haml::Parser::ParseNode) -> Array[Herb::AST::Node]
 
       # : (::Haml::Parser::ParseNode) -> (Herb::AST::ERBCommentNode | Array[Herb::AST::Node])
       def convert_haml_comment: (::Haml::Parser::ParseNode) -> (Herb::AST::ERBCommentNode | Array[Herb::AST::Node])
