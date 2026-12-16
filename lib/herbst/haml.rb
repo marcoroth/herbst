@@ -20,6 +20,8 @@ module Herbst
   # only needed when converting Haml, so it isn't a dependency of Herbst.
   #
   module Haml
+    NESTED_HASHES = "{a: {b: 1}, c: d {}}" #: String
+
     #: (String, **untyped) -> Herb::AST::DocumentNode
     def self.parse(source, **options)
       Converter.new(options).convert(source)
@@ -28,6 +30,14 @@ module Herbst
     #: (String, ?format: bool, **untyped) -> String
     def self.to_erb(source, format: false, **)
       Printer.print(parse(source, **), format: format)
+    end
+
+    #: () -> void
+    def self.check_parser!
+      tag = ::Haml::Parser.new({}).call("%p#{NESTED_HASHES}").children.first
+      return if tag && tag.value[:dynamic_attributes].old == NESTED_HASHES
+
+      raise Herbst::Error, "Haml #{::Haml::VERSION} can't parse nested attribute hashes with Prism #{Prism::VERSION}. Update the haml gem to 7.5.2 or later."
     end
   end
 end

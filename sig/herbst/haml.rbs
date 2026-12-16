@@ -13,10 +13,15 @@ module Herbst
   # Use Herbst::Haml::Converter directly to read the warnings of a conversion. The haml gem is
   # only needed when converting Haml, so it isn't a dependency of Herbst.
   module Haml
+    NESTED_HASHES: String
+
     # : (String, **untyped) -> Herb::AST::DocumentNode
     def self.parse: (String, **untyped) -> Herb::AST::DocumentNode
 
     # : (String, ?format: bool, **untyped) -> String
     def self.to_erb: (String, ?format: bool, **untyped) -> String
+
+    # : () -> void
+    def self.check_parser!: () -> void
   end
 end
