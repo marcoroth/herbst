@@ -272,11 +272,11 @@ module Herbst
       output = escape ? "ERB::Util.html_escape(value)" : "value"
       key = expansion == :haml ? "\#{key.to_s.tr(\"_\", \"-\")}" : "\#{key}"
       leaf = expansion == :haml ? "value ? [[name, value]] : []" : "[[name, value]]"
-      expand = "(_herbst_expand = ->(name, value) { value.is_a?(Hash) ? value.flat_map { |key, nested| _herbst_expand.call(\"\#{name}-#{key}\", nested) } : #{leaf} })"
+      expand = "_herbst_expand = ->(name, value) { value.is_a?(Hash) ? value.flat_map { |key, nested| _herbst_expand.call(\"\#{name}-#{key}\", nested) } : #{leaf} }"
       rendered = "value == true ? name : \"\#{name}=\\\"\#{#{output}}\\\"\""
-      joined = "#{expand}.call(#{name.inspect}, #{value}).sort_by(&:first).map { |name, value| #{rendered} }.join(\" \")"
+      joined = "#{expand}; _herbst_expand.call(#{name.inspect}, #{value}).sort_by(&:first).map { |name, value| #{rendered} }.join(\" \")"
 
-      escape ? "(require \"erb\"; #{joined})" : joined
+      escape ? "(require \"erb\"; #{joined})" : "(#{joined})"
     end
 
     #: (String, Array[Symbol]) -> bool
